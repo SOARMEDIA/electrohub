@@ -36,7 +36,7 @@ function renderCartPage() {
         <div class="divider-thick"></div>
 
         <!-- ORDER SUMMARY -->
-        <div style="padding:16px; background:var(--grey-5); border-radius:var(--radius-xl); margin:0 16px;">
+        <div class="cart-summary-card" style="padding:16px; background:var(--grey-5); border-radius:var(--radius-xl); margin:0 16px;">
           <div style="font-size:17px; font-weight:700; color:var(--dark); margin-bottom:16px;">Order Summary</div>
 
           <div style="display:flex; flex-direction:column; gap:12px;">

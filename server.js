@@ -61,13 +61,13 @@ function sendJson(res, statusCode, payload) {
   res.end(body);
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let raw = '';
     let size = 0;
     req.on('data', chunk => {
       size += chunk.length;
-      if (size > 1024 * 1024) {
+      if (size > maxBytes) {
         reject(new Error('Request body too large'));
         req.destroy();
         return;
@@ -90,7 +90,7 @@ function readJsonBody(req) {
 }
 
 function serveStatic(req, res, pathname) {
-  let cleanPath = pathname === '/' ? '/index.html' : pathname;
+  let cleanPath = pathname === '/' ? '/index.html' : pathname === '/admin' || pathname === '/admin/' ? '/admin.html' : pathname;
   try {
     cleanPath = decodeURIComponent(cleanPath);
   } catch {
@@ -408,6 +408,27 @@ function createAppServer(options = {}) {
           const body = await readJsonBody(req);
           const ticket = storeDb.replySupportTicket(adminTicketMatch[1], body);
           sendJson(res, 200, { ticket });
+          return;
+        }
+
+        if (method === 'POST' && pathname === '/api/admin/upload') {
+          const body = await readJsonBody(req, 5 * 1024 * 1024);
+          const match = String(body.dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,([A-Za-z0-9+/=]+)$/i);
+          if (!match) {
+            sendJson(res, 400, { error: 'Please upload a valid PNG, JPG, WEBP, or SVG image' });
+            return;
+          }
+          const extMap = { png: '.png', jpeg: '.jpg', jpg: '.jpg', webp: '.webp', 'svg+xml': '.svg' };
+          const ext = extMap[match[1].toLowerCase()] || '.png';
+          const baseName = String(body.filename || 'product')
+            .replace(/\.[^.]+$/, '')
+            .replace(/[^a-zA-Z0-9_-]/g, '-')
+            .slice(0, 40) || 'product';
+          const outName = `${baseName}-${Date.now()}${ext}`;
+          const uploadDir = path.join(ROOT_DIR, 'assets', 'products', 'uploads');
+          fs.mkdirSync(uploadDir, { recursive: true });
+          fs.writeFileSync(path.join(uploadDir, outName), Buffer.from(match[2], 'base64'));
+          sendJson(res, 201, { url: `/assets/products/uploads/${outName}` });
           return;
         }
       }

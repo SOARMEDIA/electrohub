@@ -69,30 +69,29 @@ function renderHomePage() {
     </header>
 
     <!-- GREETING -->
-    <div style="padding: 16px 24px 0; font-size: 14px; color: var(--grey-2); display:flex; justify-content:space-between; align-items:flex-end;">
-      <div>
-        Good ${getGreeting()}, ${user ? escapeHtml(user.firstName) : 'Guest'}
-        <div style="font-size: 20px; font-weight: 700; color: var(--dark); margin-top: 2px;">
-          Phones, Laptops &amp; Home Appliances
-        </div>
+    <div style="padding: 16px 24px 0; font-size: 14px; color: var(--grey-2);">
+      Good ${getGreeting()}, ${user ? escapeHtml(user.firstName) : 'Guest'}
+      <div style="font-size: 20px; font-weight: 700; color: var(--dark); margin-top: 2px;">
+        Phones, Laptops &amp; Home Appliances
       </div>
-      ${Store.isAdmin() ? `<button class="btn btn-dark btn-sm" onclick="Router.navigate('admin')">Store Admin</button>` : ''}
     </div>
 
     <!-- HERO BANNER CAROUSEL -->
-    <div style="position:relative; padding: 16px 24px 0;">
+    <div style="padding: 16px 24px 0;">
       <div class="hero-carousel" id="hero-carousel">
         ${renderHeroBannerSlide(currentBannerIndex)}
       </div>
-      <button onclick="event.stopPropagation(); setHeroBanner((currentBannerIndex - 1 + HERO_BANNERS.length) % HERO_BANNERS.length)"
-        aria-label="Previous banner"
-        style="position:absolute; left:32px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.18); color:white; display:flex; align-items:center; justify-content:center; z-index:4;">‹</button>
-      <button onclick="event.stopPropagation(); setHeroBanner(currentBannerIndex + 1)"
-        aria-label="Next banner"
-        style="position:absolute; right:32px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.18); color:white; display:flex; align-items:center; justify-content:center; z-index:4;">›</button>
     </div>
-    <div class="banner-dots" id="banner-dots">
-      ${HERO_BANNERS.map((_, i) => `<div class="dot ${i === currentBannerIndex ? 'active' : ''}" style="cursor:pointer;" onclick="setHeroBanner(${i})"></div>`).join('')}
+    <div style="display:flex; align-items:center; justify-content:center; gap:12px; padding:8px 0;">
+      <button onclick="setHeroBanner((currentBannerIndex - 1 + HERO_BANNERS.length) % HERO_BANNERS.length)"
+        aria-label="Previous banner"
+        style="width:26px; height:26px; border-radius:50%; background:var(--grey-5); color:var(--dark); font-weight:700; display:flex; align-items:center; justify-content:center;">‹</button>
+      <div class="banner-dots" id="banner-dots" style="padding:0;">
+        ${HERO_BANNERS.map((_, i) => `<div class="dot ${i === currentBannerIndex ? 'active' : ''}" style="cursor:pointer;" onclick="setHeroBanner(${i})"></div>`).join('')}
+      </div>
+      <button onclick="setHeroBanner(currentBannerIndex + 1)"
+        aria-label="Next banner"
+        style="width:26px; height:26px; border-radius:50%; background:var(--grey-5); color:var(--dark); font-weight:700; display:flex; align-items:center; justify-content:center;">›</button>
     </div>
 
     <!-- CATEGORIES -->
@@ -239,13 +238,15 @@ function renderHomePage() {
 function renderHeroBannerSlide(index) {
   const banner = HERO_BANNERS[index] || HERO_BANNERS[0];
   return `
-    <div class="hero-banner" style="margin:0; cursor:pointer;" onclick="handleCategoryClick('${banner.action}')">
-      <span class="hero-banner__tag">${banner.tag}</span>
-      <div class="hero-banner__title" style="max-width:65%;">${banner.title}</div>
-      <div class="hero-banner__subtitle" style="max-width:65%;">${banner.subtitle}</div>
-      <button class="btn btn-primary btn-sm" style="width:fit-content; position:relative; z-index:2;">Shop Now →</button>
-      <div class="hero-banner__emoji" style="width:110px; height:110px; right:20px; bottom:18px; opacity:0.95;">
-        <img src="${banner.image}" alt="${escapeHtml(banner.title)}" style="width:100%; height:100%; object-fit:contain;">
+    <div class="hero-banner" style="cursor:pointer;" onclick="handleCategoryClick('${banner.action}')">
+      <div class="hero-banner__content">
+        <span class="hero-banner__tag">${banner.tag}</span>
+        <div class="hero-banner__title">${banner.title}</div>
+        <div class="hero-banner__subtitle">${banner.subtitle}</div>
+        <button class="btn btn-primary btn-sm" style="width:fit-content;">Shop Now →</button>
+      </div>
+      <div class="hero-banner__visual">
+        <img src="${banner.image}" alt="${escapeHtml(banner.title)}">
       </div>
     </div>
   `;

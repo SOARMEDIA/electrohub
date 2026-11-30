@@ -76,5 +76,7 @@ const Api = (() => {
       request(`/api/admin/promos/${encodeURIComponent(code)}/toggle`, { method: 'PATCH' }),
     replySupportTicket: (id, payload) =>
       request(`/api/admin/support/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    uploadImage: (filename, dataUrl) =>
+      request('/api/admin/upload', { method: 'POST', body: JSON.stringify({ filename, dataUrl }) }),
   };
 })();

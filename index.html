@@ -39,44 +39,47 @@
 
     <!-- DESKTOP STOREFRONT NAVBAR -->
     <header class="desktop-nav" id="desktop-nav">
-      <div class="desktop-nav__brand" onclick="Router.navigate('home')">
-        <div class="top-header__logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <div class="desktop-nav__top">
+        <div class="desktop-nav__brand" onclick="Router.navigate('home')">
+          <div class="top-header__logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <span class="top-header__logo-text">Electro<span>Hub</span></span>
         </div>
-        <span class="top-header__logo-text">Electro<span>Hub</span></span>
+
+        <div class="desktop-nav__search">
+          <div class="search-bar" style="padding:8px 14px;">
+            <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="text" id="desktop-search-input" placeholder="Search phones, laptops, TVs, fridges, brands..."
+              onkeydown="if(event.key==='Enter'){ Store.setSearchQuery(this.value); Router.navigate('shop'); }">
+          </div>
+        </div>
+
+        <div class="desktop-nav__actions">
+          <button class="icon-btn" onclick="Router.navigate('wishlist')" title="Wishlist" aria-label="Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="count-badge wish-count" style="display:none">0</span>
+          </button>
+          <button class="icon-btn" onclick="Router.navigate('cart')" title="Cart" aria-label="Cart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span class="count-badge cart-count" style="display:none">0</span>
+          </button>
+          <button class="btn btn-outline btn-sm" id="desktop-account-btn" onclick="Router.navigate(Store.isLoggedIn() ? 'profile' : 'auth')">Sign In</button>
+        </div>
       </div>
 
       <nav class="desktop-nav__links">
         <button class="desktop-nav__link" data-dnav="home" onclick="Router.navigate('home')">Home</button>
-        <button class="desktop-nav__link" data-dnav="shop" onclick="Store.setActiveCategory('all'); Router.navigate('shop', {category:'all'})">Shop</button>
+        <button class="desktop-nav__link" data-dnav="shop" onclick="Store.setActiveCategory('all'); Router.navigate('shop', {category:'all'})">All Products</button>
         <button class="desktop-nav__link" onclick="Store.setActiveCategory('phones'); Router.navigate('shop', {category:'phones'})">Phones</button>
         <button class="desktop-nav__link" onclick="Store.setActiveCategory('laptops'); Router.navigate('shop', {category:'laptops'})">Laptops</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('tablets'); Router.navigate('shop', {category:'tablets'})">Tablets</button>
         <button class="desktop-nav__link" onclick="Store.setActiveCategory('tvs'); Router.navigate('shop', {category:'tvs'})">TVs</button>
         <button class="desktop-nav__link" onclick="Store.setActiveCategory('fridges'); Router.navigate('shop', {category:'fridges'})">Fridges</button>
-        <button class="desktop-nav__link" onclick="Store.setActiveCategory('ac'); Router.navigate('shop', {category:'ac'})">ACs</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('ac'); Router.navigate('shop', {category:'ac'})">Air Conditioners</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('accessories'); Router.navigate('shop', {category:'accessories'})">Accessories</button>
         <button class="desktop-nav__link" data-dnav="tracking" onclick="Router.navigate('tracking')">Track Order</button>
       </nav>
-
-      <div class="desktop-nav__search">
-        <div class="search-bar" style="padding:8px 14px;">
-          <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-          <input type="text" id="desktop-search-input" placeholder="Search devices, brands..."
-            onkeydown="if(event.key==='Enter'){ Store.setSearchQuery(this.value); Router.navigate('shop'); }">
-        </div>
-      </div>
-
-      <div class="desktop-nav__actions">
-        <button class="icon-btn" onclick="Router.navigate('wishlist')" title="Wishlist" aria-label="Wishlist">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span class="count-badge wish-count" style="display:none">0</span>
-        </button>
-        <button class="icon-btn" onclick="Router.navigate('cart')" title="Cart" aria-label="Cart">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span class="count-badge cart-count" style="display:none">0</span>
-        </button>
-        <button class="btn btn-outline btn-sm" id="desktop-account-btn" onclick="Router.navigate(Store.isLoggedIn() ? 'profile' : 'auth')">Sign In</button>
-        <button class="btn btn-dark btn-sm" id="desktop-admin-btn" style="display:none;" onclick="Router.navigate('admin')">Admin</button>
-      </div>
     </header>
 
     <!-- GLOBAL OVERLAY -->

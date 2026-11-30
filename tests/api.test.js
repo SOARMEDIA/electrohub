@@ -52,6 +52,10 @@ describe('ElectroHub Store API & Database', () => {
 
     const blocked = await request('/server.js');
     assert.equal(blocked.status, 404);
+
+    const adminPage = await request('/admin');
+    assert.equal(adminPage.status, 200);
+    assert.match(adminPage.text, /ElectroHub Admin Portal/);
   });
 
   it('lists seeded products, supports filtering, and allows posting reviews', async () => {

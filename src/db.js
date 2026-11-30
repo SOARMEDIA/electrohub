@@ -1521,6 +1521,7 @@ function createStoreDatabase(dbPath) {
         badge = ?,
         stock = ?,
         description = ?,
+        image_url = ?,
         featured = ?
       WHERE id = ?
     `).run(
@@ -1532,6 +1533,7 @@ function createStoreDatabase(dbPath) {
       data.badge !== undefined ? (data.badge || null) : existing.badge,
       data.stock !== undefined ? Math.max(0, Math.floor(Number(data.stock))) : existing.stock,
       data.description !== undefined ? String(data.description).trim() : existing.description,
+      data.imageUrl !== undefined && String(data.imageUrl).trim() ? String(data.imageUrl).trim() : existing.image_url,
       data.featured !== undefined ? (data.featured ? 1 : 0) : existing.featured,
       Number(id)
     );

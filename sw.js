@@ -2,8 +2,8 @@
 // ELECTROHUB SERVICE WORKER
 // ===========================
 
-const STATIC_CACHE = 'electrohub-static-v5';
-const DYNAMIC_CACHE = 'electrohub-dynamic-v5';
+const STATIC_CACHE = 'electrohub-static-v6';
+const DYNAMIC_CACHE = 'electrohub-dynamic-v6';
 
 const STATIC_ASSETS = [
   '/',

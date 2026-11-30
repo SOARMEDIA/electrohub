@@ -75,9 +75,9 @@ async function renderProfilePage() {
 
     ${user.role === 'admin' ? `
       <div style="padding:16px 16px 0;">
-        <button class="btn btn-dark btn-full" onclick="Router.navigate('admin')">
-          Open Store Admin Dashboard →
-        </button>
+        <a href="/admin" class="btn btn-dark btn-full">
+          Open Store Admin Portal →
+        </a>
       </div>
     ` : ''}
 

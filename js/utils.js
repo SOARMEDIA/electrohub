@@ -82,6 +82,13 @@ const Router = (() => {
     const dLink = document.querySelector(`.desktop-nav__link[data-dnav="${pageId}"]`);
     if (dLink) dLink.classList.add('active');
 
+    // Avoid overlapping sticky mobile CTA bars with floating chat button
+    const chatWidget = document.getElementById('chat-widget');
+    if (chatWidget) {
+      const hideOnMobileCta = ['product', 'cart', 'checkout', 'auth'].includes(pageId);
+      chatWidget.style.display = hideOnMobileCta ? 'none' : 'block';
+    }
+
     currentRoute = { pageId, data };
     Store.setCurrentPage(pageId);
 

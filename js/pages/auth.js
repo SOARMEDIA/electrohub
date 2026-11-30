@@ -83,14 +83,11 @@ function renderLoginForm() {
       <span style="color:var(--primary); font-weight:700; cursor:pointer;" onclick="switchAuthMode('register')">Create one</span>
     </p>
 
-    <!-- QUICK DEMO LOGINS -->
+    <!-- QUICK CUSTOMER DEMO LOGIN -->
     <div style="margin-top:24px; padding:16px; background:var(--primary-bg); border-radius:var(--radius-md); border:1px dashed var(--primary);">
-      <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:6px;">Quick Demo Accounts</div>
-      <div style="font-size:12px; color:var(--grey-1); margin-bottom:12px;">Sign in instantly as a customer or store administrator</div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="quickDemoLogin('customer')">Customer Demo</button>
-        <button class="btn btn-dark btn-sm" style="flex:1;" onclick="quickDemoLogin('admin')">Store Admin</button>
-      </div>
+      <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:6px;">Quick Demo Account</div>
+      <div style="font-size:12px; color:var(--grey-1); margin-bottom:12px;">Sign in instantly with a sample customer account</div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="quickDemoLogin('customer')">Use Demo Customer</button>
     </div>
   `;
 }
