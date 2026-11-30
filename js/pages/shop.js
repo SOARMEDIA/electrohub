@@ -56,7 +56,7 @@ function renderShopPage(data = {}) {
     </div>
 
     <!-- FILTER / SORT BAR -->
-    <div id="sort-chips" style="display:flex; gap:8px; padding:0 16px 12px; overflow-x:auto;">
+    <div id="sort-chips" style="display:flex; gap:8px; padding:0 var(--gutter) 12px; overflow-x:auto;">
       ${[
         { id: 'popular', label: 'Popular' },
         { id: 'price_asc', label: 'Price: Low–High' },
@@ -69,7 +69,7 @@ function renderShopPage(data = {}) {
     </div>
 
     <!-- RESULTS COUNT -->
-    <div id="results-count" style="padding:0 16px 8px; font-size:13px; color:var(--grey-2);"></div>
+    <div id="results-count" style="padding:0 var(--gutter) 10px; font-size:13px; color:var(--grey-2);"></div>
 
     <!-- PRODUCTS GRID -->
     <div class="products-grid" id="shop-grid"></div>

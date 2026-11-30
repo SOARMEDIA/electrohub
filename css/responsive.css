@@ -45,6 +45,7 @@
 @media (min-width: 960px) {
   :root {
     --max-width: 1240px;
+    --gutter: 28px;
     --bottom-nav-height: 0px;
   }
 
@@ -72,6 +73,15 @@
   .bottom-nav,
   #page-home > .top-header {
     display: none !important;
+  }
+
+  /* Inner page headers sit cleanly below desktop navbar without sticky collisions */
+  .page-header,
+  #page-shop > .top-header,
+  #page-product > div:first-child,
+  #page-search > div:first-child {
+    position: static !important;
+    padding: 18px var(--gutter) 12px !important;
   }
 
   /* Desktop Top Storefront Navbar (2-tier clean layout — zero squeezing/clipping) */
@@ -142,16 +152,20 @@
   .products-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
-    padding: 0 28px;
+    padding: 0 var(--gutter);
   }
 
   .section-header {
-    padding: 24px 28px 14px;
+    padding: 24px var(--gutter) 14px;
   }
 
   .scroll-row {
-    padding: 0 28px 8px;
+    padding: 0 var(--gutter) 8px;
     gap: 16px;
+  }
+
+  .category-tabs {
+    padding: 12px var(--gutter);
   }
 
   .hero-banner {

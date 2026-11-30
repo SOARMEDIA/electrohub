@@ -58,6 +58,7 @@
 
   /* Layout */
   --max-width: 480px;
+  --gutter: 16px;
   --nav-height: 64px;
   --bottom-nav-height: 70px;
   --header-height: 56px;

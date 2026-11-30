@@ -23,14 +23,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/animations.css">
-  <link rel="stylesheet" href="css/skeletons.css">
-  <link rel="stylesheet" href="css/validation.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/variables.css?v=7">
+  <link rel="stylesheet" href="css/reset.css?v=7">
+  <link rel="stylesheet" href="css/components.css?v=7">
+  <link rel="stylesheet" href="css/layout.css?v=7">
+  <link rel="stylesheet" href="css/animations.css?v=7">
+  <link rel="stylesheet" href="css/skeletons.css?v=7">
+  <link rel="stylesheet" href="css/validation.css?v=7">
+  <link rel="stylesheet" href="css/responsive.css?v=7">
 </head>
 <body>
 
@@ -197,31 +197,34 @@
   </div><!-- end app-container -->
 
   <!-- SCRIPTS — order matters -->
-  <script src="js/api.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/pages/home.js"></script>
-  <script src="js/pages/shop.js"></script>
-  <script src="js/pages/product.js"></script>
-  <script src="js/pages/cart.js"></script>
-  <script src="js/pages/checkout.js"></script>
-  <script src="js/pages/wishlist.js"></script>
-  <script src="js/pages/compare.js"></script>
-  <script src="js/pages/auth.js"></script>
-  <script src="js/pages/profile.js"></script>
-  <script src="js/pages/filter-sheet.js"></script>
-  <script src="js/pages/order-tracking.js"></script>
-  <script src="js/pages/admin.js"></script>
-  <script src="js/validation.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/api.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/store.js?v=7"></script>
+  <script src="js/utils.js?v=7"></script>
+  <script src="js/pages/home.js?v=7"></script>
+  <script src="js/pages/shop.js?v=7"></script>
+  <script src="js/pages/product.js?v=7"></script>
+  <script src="js/pages/cart.js?v=7"></script>
+  <script src="js/pages/checkout.js?v=7"></script>
+  <script src="js/pages/wishlist.js?v=7"></script>
+  <script src="js/pages/compare.js?v=7"></script>
+  <script src="js/pages/auth.js?v=7"></script>
+  <script src="js/pages/profile.js?v=7"></script>
+  <script src="js/pages/filter-sheet.js?v=7"></script>
+  <script src="js/pages/order-tracking.js?v=7"></script>
+  <script src="js/pages/admin.js?v=7"></script>
+  <script src="js/validation.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 
   <script>
     // Register Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('[SW] Registered:', reg.scope))
+          .then(reg => {
+            reg.update();
+            console.log('[SW] Registered:', reg.scope);
+          })
           .catch(err => console.warn('[SW] Registration failed:', err));
       });
     }

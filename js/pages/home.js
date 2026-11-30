@@ -69,7 +69,7 @@ function renderHomePage() {
     </header>
 
     <!-- GREETING -->
-    <div style="padding: 16px 24px 0; font-size: 14px; color: var(--grey-2);">
+    <div style="padding: 16px var(--gutter) 0; font-size: 14px; color: var(--grey-2);">
       Good ${getGreeting()}, ${user ? escapeHtml(user.firstName) : 'Guest'}
       <div style="font-size: 20px; font-weight: 700; color: var(--dark); margin-top: 2px;">
         Phones, Laptops &amp; Home Appliances
@@ -77,7 +77,7 @@ function renderHomePage() {
     </div>
 
     <!-- HERO BANNER CAROUSEL -->
-    <div style="padding: 16px 24px 0;">
+    <div style="padding: 16px var(--gutter) 0;">
       <div class="hero-carousel" id="hero-carousel">
         ${renderHeroBannerSlide(currentBannerIndex)}
       </div>
@@ -99,7 +99,7 @@ function renderHomePage() {
       <span class="section-title">Shop by Category</span>
       <span class="section-link" style="cursor:pointer;" onclick="handleCategoryClick('all')">See All</span>
     </div>
-    <div class="category-icons" style="padding: 0 24px 8px;">
+    <div class="category-icons" style="padding: 0 var(--gutter) 8px;">
       ${CATEGORIES.map(cat => {
         const catCount = cat.id === 'all' ? PRODUCTS.length : PRODUCTS.filter(p => p.category === cat.id).length;
         const active = Store.getActiveCategory() === cat.id;
@@ -114,7 +114,7 @@ function renderHomePage() {
     </div>
 
     <!-- TOP BRANDS -->
-    <div style="padding: 8px 24px 0; display:flex; gap:8px; overflow-x:auto;">
+    <div style="padding: 8px var(--gutter) 0; display:flex; gap:8px; overflow-x:auto;">
       ${HOME_BRANDS.map(b => `
         <button class="chip" style="font-size:12px; padding:6px 14px;" onclick="handleBrandClick('${b}')">${b}</button>
       `).join('')}
@@ -156,8 +156,8 @@ function renderHomePage() {
       <span class="section-title">Featured Electronics</span>
       <span class="section-link" style="cursor:pointer;" onclick="handleCategoryClick('all')">View All</span>
     </div>
-    <div class="scroll-row" style="padding: 0 24px 8px;">
-      ${featured.map(p => `<div style="width: 175px;">${renderProductCard(p)}</div>`).join('')}
+    <div class="scroll-row" style="padding: 0 var(--gutter) 8px;">
+      ${featured.map(p => `<div style="width: clamp(148px, 42vw, 185px);">${renderProductCard(p)}</div>`).join('')}
     </div>
 
     <!-- HOME APPLIANCES SHOWCASE -->
@@ -166,14 +166,14 @@ function renderHomePage() {
         <span class="section-title">TVs, Fridges &amp; Air Conditioners</span>
         <span class="section-link" style="cursor:pointer;" onclick="handleCategoryClick('tvs')">Shop Appliances</span>
       </div>
-      <div class="scroll-row" style="padding: 0 24px 8px;">
-        ${appliances.map(p => `<div style="width: 175px;">${renderProductCard(p)}</div>`).join('')}
+      <div class="scroll-row" style="padding: 0 var(--gutter) 8px;">
+        ${appliances.map(p => `<div style="width: clamp(148px, 42vw, 185px);">${renderProductCard(p)}</div>`).join('')}
       </div>
     ` : ''}
 
     <!-- DEAL OF THE DAY -->
     ${dealProduct ? `
-      <div style="margin: 12px 24px;">
+      <div style="margin: 12px var(--gutter);">
         <div style="
           background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
           border-radius: var(--radius-xl);
@@ -213,8 +213,8 @@ function renderHomePage() {
         <span class="section-title">Price Drops &amp; Deals</span>
         <span class="section-link" style="cursor:pointer;" onclick="handleCategoryClick('all')">Explore</span>
       </div>
-      <div class="scroll-row" style="padding: 0 24px 8px;">
-        ${flashDeals.map(p => `<div style="width: 175px;">${renderProductCard(p)}</div>`).join('')}
+      <div class="scroll-row" style="padding: 0 var(--gutter) 8px;">
+        ${flashDeals.map(p => `<div style="width: clamp(148px, 42vw, 185px);">${renderProductCard(p)}</div>`).join('')}
       </div>
     ` : ''}
 

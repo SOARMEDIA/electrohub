@@ -180,7 +180,7 @@ function drawProductDetail(product) {
         </div>
 
         <!-- COMPARE TOGGLE (Mobile) -->
-        <div style="padding:12px 16px; display:flex; align-items:center; justify-content:space-between;">
+        <div class="product-mobile-cta" style="padding:12px 16px; display:flex; align-items:center; justify-content:space-between;">
           <div>
             <div style="font-size:15px; font-weight:600; color:var(--dark);">Compare Specs</div>
             <div style="font-size:13px; color:var(--grey-2);">Compare side-by-side with other devices</div>
@@ -196,7 +196,7 @@ function drawProductDetail(product) {
     <div class="divider-thick"></div>
 
     <!-- SPECS & REVIEWS -->
-    <div style="padding:16px 24px;">
+    <div style="padding:16px var(--gutter);">
       <div style="font-size:18px; font-weight:700; color:var(--dark); margin-bottom:12px;">Specifications</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px;">
         ${Object.entries(product.specs || {}).map(([key, val]) => `
@@ -211,7 +211,7 @@ function drawProductDetail(product) {
     <div class="divider-thick"></div>
 
     <!-- REVIEWS -->
-    <div style="padding:16px 24px;">
+    <div style="padding:16px var(--gutter);">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
         <div style="font-size:18px; font-weight:700; color:var(--dark);">Customer Reviews</div>
         <div style="text-align:right;">
@@ -265,8 +265,8 @@ function drawProductDetail(product) {
       <div class="section-header">
         <span class="section-title">You May Also Like</span>
       </div>
-      <div class="scroll-row" style="padding:0 24px 16px;">
-        ${related.map(p => `<div style="width:170px;">${renderProductCard(p)}</div>`).join('')}
+      <div class="scroll-row" style="padding:0 var(--gutter) 16px;">
+        ${related.map(p => `<div style="width: clamp(148px, 42vw, 185px);">${renderProductCard(p)}</div>`).join('')}
       </div>
     ` : ''}
 

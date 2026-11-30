@@ -147,7 +147,7 @@ function renderProductCard(product, wide = false) {
       </div>
       <div class="product-card__body">
         <div class="product-card__name">${escapeHtml(product.name)}</div>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;">
           <span class="product-card__price">${formatPrice(product.price)}</span>
           ${product.oldPrice ? `<span class="product-card__old-price">${formatPrice(product.oldPrice)}</span>` : ''}
         </div>
