@@ -1,0 +1,181 @@
+/* ===========================
+   FORM VALIDATION UI
+=========================== */
+
+/* ===== INPUT STATES ===== */
+.input.valid {
+  border-color: var(--success);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2322C55E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.input.invalid {
+  border-color: var(--error);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23EF4444' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='15' y1='9' x2='9' y2='15'/%3E%3Cline x1='9' y1='9' x2='15' y2='15'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  animation: shake-field 0.4s ease;
+}
+
+.input.invalid:focus {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+/* Has right icon — shift check/cross further left */
+.input.has-icon-right.valid,
+.input.has-icon-right.invalid {
+  background-position: right 40px center;
+}
+
+@keyframes shake-field {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+/* ===== ERROR MESSAGE ===== */
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--error);
+  margin-top: 6px;
+  animation: fadeInDown 0.2s ease;
+}
+
+.field-error::before {
+  content: '⚠';
+  font-size: 11px;
+}
+
+.field-success {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--success);
+  margin-top: 6px;
+  animation: fadeInDown 0.2s ease;
+}
+
+.field-success::before {
+  content: '✓';
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== PASSWORD STRENGTH ===== */
+.password-strength {
+  margin-top: 8px;
+}
+
+.password-strength__bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.password-strength__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grey-4);
+  transition: background 0.3s ease;
+}
+
+.password-strength__bar.weak   { background: var(--error); }
+.password-strength__bar.fair   { background: var(--warning); }
+.password-strength__bar.good   { background: #84CC16; }
+.password-strength__bar.strong { background: var(--success); }
+
+.password-strength__label {
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.password-strength__label.weak   { color: var(--error); }
+.password-strength__label.fair   { color: var(--warning); }
+.password-strength__label.good   { color: #84CC16; }
+.password-strength__label.strong { color: var(--success); }
+
+/* ===== CHECKBOX ===== */
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--grey-1);
+  line-height: 1.5;
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.checkbox-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--grey-4);
+  border-radius: 5px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  margin-top: 1px;
+}
+
+.checkbox-label input:checked ~ .checkbox-custom {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.checkbox-label input:checked ~ .checkbox-custom::after {
+  content: '✓';
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ===== FORM GROUP SPACING ===== */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== REQUIRED INDICATOR ===== */
+.input-label .required {
+  color: var(--error);
+  margin-left: 2px;
+}
+
+/* ===== CHARACTER COUNT ===== */
+.char-count {
+  font-size: 11px;
+  color: var(--grey-3);
+  text-align: right;
+  margin-top: 4px;
+}
+
+.char-count.warning { color: var(--warning); }
+.char-count.over    { color: var(--error); font-weight: 600; }

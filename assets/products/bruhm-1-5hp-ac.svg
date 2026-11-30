@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <rect x="30" y="66" width="260" height="86" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="44" y="128" width="232" height="12" rx="4" fill="#1E293B"/>
+  <rect x="234" y="84" width="38" height="18" rx="4" fill="#006838"/>
+  <text x="253" y="97" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="800">16°C</text>
+  <path d="M90 162 Q82 178 90 192 M140 162 Q132 178 140 192 M190 162 Q182 178 190 192 M240 162 Q232 178 240 192" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

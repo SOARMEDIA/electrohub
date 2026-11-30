@@ -1,0 +1,345 @@
+/* ===========================
+   RESPONSIVE — MOBILE, TABLET & DESKTOP STOREFRONT
+   =========================== */
+
+.desktop-nav {
+  display: none;
+}
+
+.site-footer {
+  display: none;
+}
+
+/* ===== TABLET (600px+) ===== */
+@media (min-width: 600px) {
+  :root {
+    --max-width: 720px;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .hero-banner {
+    min-height: 220px;
+  }
+
+  .hero-banner__title {
+    font-size: 1.75rem;
+  }
+
+  .category-icon-item__icon {
+    width: 72px;
+    height: 72px;
+    font-size: 32px;
+  }
+}
+
+/* ===== DESKTOP STOREFRONT (960px+) ===== */
+@media (min-width: 960px) {
+  :root {
+    --max-width: 1200px;
+    --bottom-nav-height: 0px;
+  }
+
+  body {
+    background: #F4F5F7;
+  }
+
+  .app-container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page {
+    flex: 1;
+    min-height: auto;
+    padding-bottom: 40px;
+  }
+
+  /* Hide mobile bottom nav and mobile-only home header */
+  .bottom-nav {
+    display: none !important;
+  }
+
+  #page-home > .top-header {
+    display: none;
+  }
+
+  /* Desktop Top Storefront Navbar */
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 28px;
+    background: var(--white);
+    border-bottom: 1px solid var(--grey-5);
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+
+  .desktop-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .desktop-nav__links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey-1);
+  }
+
+  .desktop-nav__link {
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+
+  .desktop-nav__link:hover,
+  .desktop-nav__link.active {
+    color: var(--primary);
+    background: var(--primary-bg);
+  }
+
+  .desktop-nav__search {
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .desktop-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Desktop 4-col product grid */
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 0 24px;
+  }
+
+  .section-header {
+    padding: 24px 24px 14px;
+  }
+
+  .scroll-row {
+    padding: 0 24px 8px;
+    gap: 16px;
+  }
+
+  .hero-banner {
+    min-height: 280px;
+    padding: 36px 40px;
+  }
+
+  .hero-banner__title {
+    font-size: 2.25rem;
+  }
+
+  .hero-banner__emoji {
+    width: 170px !important;
+    height: 170px !important;
+    right: 40px !important;
+    bottom: 24px !important;
+  }
+
+  /* Auth card centered on desktop */
+  #page-auth {
+    max-width: 480px;
+    margin: 24px auto;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Center bottom sheets as crisp modals on desktop */
+  .bottom-sheet {
+    max-width: 540px;
+    left: 50%;
+    right: auto;
+    width: 100%;
+    transform: translate(-50%, 100%);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .bottom-sheet.active {
+    transform: translate(-50%, 0);
+  }
+
+  /* Sticky CTAs inside page width */
+  .compare-bar {
+    max-width: 520px !important;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* 2-Column Desktop Layouts for Product, Cart & Checkout */
+  .product-detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
+    padding: 24px;
+    align-items: start;
+  }
+
+  .product-detail-layout .product-detail__image {
+    height: 400px !important;
+    border-radius: var(--radius-xl);
+  }
+
+  .product-mobile-cta,
+  .cart-mobile-cta {
+    display: none !important;
+  }
+
+  .product-desktop-cta,
+  .cart-desktop-cta,
+  .checkout-desktop-sidebar {
+    display: block !important;
+  }
+
+  .cart-desktop-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+    padding: 24px;
+    align-items: start;
+  }
+
+  .cart-desktop-layout .divider-thick {
+    display: none;
+  }
+
+  .checkout-desktop-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+    padding: 24px;
+    align-items: start;
+  }
+
+  /* Storefront Footer */
+  .site-footer {
+    display: block;
+    background: #141414;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 40px 28px 24px;
+    margin-top: auto;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 28px;
+  }
+
+  .site-footer__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .site-footer__link {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .site-footer__link:hover {
+    color: var(--primary);
+  }
+
+  .site-footer__bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* ===== VERY SMALL PHONES (< 360px) ===== */
+@media (max-width: 359px) {
+  .products-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .product-card__name {
+    font-size: 12px;
+  }
+
+  .product-card__price {
+    font-size: 14px;
+  }
+
+  .hero-banner__title {
+    font-size: 1.25rem;
+  }
+
+  .btn-lg {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  .top-header {
+    padding: 12px;
+  }
+
+  .section-header {
+    padding: 16px 12px 10px;
+  }
+
+  .scroll-row {
+    padding: 0 12px 8px;
+  }
+}
+
+/* ===== PRINT RECEIPT ===== */
+@media print {
+  .bottom-nav,
+  .desktop-nav,
+  .site-footer,
+  .top-header,
+  .page-header,
+  .btn,
+  .toast-container,
+  #track-lookup-input {
+    display: none !important;
+  }
+
+  body,
+  .app-container {
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  .page {
+    padding-bottom: 0 !important;
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <defs><linearGradient id="mbScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="50%" stop-color="#FF6B00"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>
+  <rect x="46" y="28" width="228" height="148" rx="10" fill="#1F2937" stroke="#4B5563" stroke-width="3"/>
+  <rect x="56" y="38" width="208" height="128" rx="4" fill="url(#mbScreen)"/>
+  <rect x="148" y="38" width="24" height="6" rx="2" fill="#111827"/>
+  <path d="M22 176 H298 L288 192 C286 196 282 198 276 198 H44 C38 198 34 196 32 192 Z" fill="#9CA3AF"/>
+  <rect x="130" y="176" width="60" height="5" rx="2.5" fill="#6B7280"/>
+  <text x="160" y="108" text-anchor="middle" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="14" font-weight="700" opacity="0.9">M3 PRO</text>
+</svg>

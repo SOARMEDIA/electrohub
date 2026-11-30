@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#006838">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ElectroHub">
+  <meta name="description" content="ElectroHub Ghana - Quality Phones, Laptops, TVs, Fridges, Air Conditioners & Electronics at Best Prices.">
+
+  <title>ElectroHub Ghana - Phones, Laptops, TVs, Fridges & Electronics</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-72.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/skeletons.css">
+  <link rel="stylesheet" href="css/validation.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- APP CONTAINER -->
+  <div class="app-container">
+
+    <!-- DESKTOP STOREFRONT NAVBAR -->
+    <header class="desktop-nav" id="desktop-nav">
+      <div class="desktop-nav__brand" onclick="Router.navigate('home')">
+        <div class="top-header__logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <span class="top-header__logo-text">Electro<span>Hub</span></span>
+      </div>
+
+      <nav class="desktop-nav__links">
+        <button class="desktop-nav__link" data-dnav="home" onclick="Router.navigate('home')">Home</button>
+        <button class="desktop-nav__link" data-dnav="shop" onclick="Store.setActiveCategory('all'); Router.navigate('shop', {category:'all'})">Shop</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('phones'); Router.navigate('shop', {category:'phones'})">Phones</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('laptops'); Router.navigate('shop', {category:'laptops'})">Laptops</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('tvs'); Router.navigate('shop', {category:'tvs'})">TVs</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('fridges'); Router.navigate('shop', {category:'fridges'})">Fridges</button>
+        <button class="desktop-nav__link" onclick="Store.setActiveCategory('ac'); Router.navigate('shop', {category:'ac'})">ACs</button>
+        <button class="desktop-nav__link" data-dnav="tracking" onclick="Router.navigate('tracking')">Track Order</button>
+      </nav>
+
+      <div class="desktop-nav__search">
+        <div class="search-bar" style="padding:8px 14px;">
+          <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input type="text" id="desktop-search-input" placeholder="Search devices, brands..."
+            onkeydown="if(event.key==='Enter'){ Store.setSearchQuery(this.value); Router.navigate('shop'); }">
+        </div>
+      </div>
+
+      <div class="desktop-nav__actions">
+        <button class="icon-btn" onclick="Router.navigate('wishlist')" title="Wishlist" aria-label="Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="count-badge wish-count" style="display:none">0</span>
+        </button>
+        <button class="icon-btn" onclick="Router.navigate('cart')" title="Cart" aria-label="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="count-badge cart-count" style="display:none">0</span>
+        </button>
+        <button class="btn btn-outline btn-sm" id="desktop-account-btn" onclick="Router.navigate(Store.isLoggedIn() ? 'profile' : 'auth')">Sign In</button>
+        <button class="btn btn-dark btn-sm" id="desktop-admin-btn" style="display:none;" onclick="Router.navigate('admin')">Admin</button>
+      </div>
+    </header>
+
+    <!-- GLOBAL OVERLAY -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- HOME PAGE -->
+    <div class="page" id="page-home"></div>
+
+    <!-- SHOP / LISTING PAGE -->
+    <div class="page" id="page-shop"></div>
+
+    <!-- SEARCH PAGE -->
+    <div class="page" id="page-search"></div>
+
+    <!-- PRODUCT DETAIL PAGE -->
+    <div class="page" id="page-product"></div>
+
+    <!-- CART PAGE -->
+    <div class="page" id="page-cart"></div>
+
+    <!-- CHECKOUT PAGE -->
+    <div class="page" id="page-checkout"></div>
+
+    <!-- WISHLIST PAGE -->
+    <div class="page" id="page-wishlist"></div>
+
+    <!-- COMPARE PAGE -->
+    <div class="page" id="page-compare"></div>
+
+    <!-- AUTH PAGE -->
+    <div class="page" id="page-auth"></div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile"></div>
+
+    <!-- ORDER TRACKING PAGE -->
+    <div class="page" id="page-tracking"></div>
+
+    <!-- ADMIN PAGE -->
+    <div class="page" id="page-admin"></div>
+
+    <!-- DESKTOP STOREFRONT FOOTER -->
+    <footer class="site-footer" id="site-footer">
+      <div class="site-footer__grid">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div class="top-header__logo-icon" style="width:32px; height:32px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <span style="font-size:18px; font-weight:800; color:white;">Electro<span style="color:var(--primary);">Hub</span></span>
+          </div>
+          <p style="font-size:13px; color:rgba(255,255,255,0.65); line-height:1.6;">
+            Ghana's trusted electronics store for laptops, smartphones, tablets, and genuine accessories with nationwide delivery.
+          </p>
+        </div>
+        <div>
+          <div class="site-footer__title">Shop</div>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('phones'); Router.navigate('shop', {category:'phones'})">Phones</button>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('laptops'); Router.navigate('shop', {category:'laptops'})">Laptops</button>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('tvs'); Router.navigate('shop', {category:'tvs'})">TVs</button>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('fridges'); Router.navigate('shop', {category:'fridges'})">Fridges</button>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('ac'); Router.navigate('shop', {category:'ac'})">Air Conditioners</button>
+          <button class="site-footer__link" onclick="Store.setActiveCategory('accessories'); Router.navigate('shop', {category:'accessories'})">Accessories</button>
+        </div>
+        <div>
+          <div class="site-footer__title">Customer Care</div>
+          <button class="site-footer__link" onclick="Router.navigate('tracking')">Track Your Order</button>
+          <button class="site-footer__link" onclick="openSupportModal()">Help &amp; Support</button>
+          <button class="site-footer__link" onclick="openLegalModal('warranty')">Warranty &amp; Returns</button>
+          <button class="site-footer__link" onclick="openLegalModal('locations')">Store Locations</button>
+        </div>
+        <div>
+          <div class="site-footer__title">Legal &amp; Contact</div>
+          <button class="site-footer__link" onclick="openLegalModal('terms')">Terms of Service</button>
+          <button class="site-footer__link" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <div style="font-size:13px; color:rgba(255,255,255,0.65); margin-top:8px;">Osu Oxford St, Accra</div>
+          <div style="font-size:13px; color:var(--primary); font-weight:600;">+233 30 200 0000</div>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© 2026 ElectroHub Ghana Ltd. All rights reserved.</span>
+        <span>Mobile Money · Visa/Mastercard · Cash on Delivery</span>
+      </div>
+    </footer>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-page="home">
+        <span class="nav-item__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        <span class="nav-item__label">Home</span>
+      </div>
+      <div class="nav-item" data-page="shop">
+        <span class="nav-item__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+        <span class="nav-item__label">Shop</span>
+      </div>
+      <div class="nav-item" data-page="wishlist">
+        <span class="nav-item__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+        <span class="nav-item__label">Wishlist</span>
+        <span class="nav-badge wish-count" style="display:none">0</span>
+      </div>
+      <div class="nav-item" data-page="cart">
+        <span class="nav-item__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+        <span class="nav-item__label">Cart</span>
+        <span class="nav-badge cart-count" style="display:none">0</span>
+      </div>
+      <div class="nav-item" data-page="auth">
+        <span class="nav-item__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <span class="nav-item__label">Profile</span>
+      </div>
+    </nav>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+  </div><!-- end app-container -->
+
+  <!-- SCRIPTS — order matters -->
+  <script src="js/api.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/shop.js"></script>
+  <script src="js/pages/product.js"></script>
+  <script src="js/pages/cart.js"></script>
+  <script src="js/pages/checkout.js"></script>
+  <script src="js/pages/wishlist.js"></script>
+  <script src="js/pages/compare.js"></script>
+  <script src="js/pages/auth.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/pages/filter-sheet.js"></script>
+  <script src="js/pages/order-tracking.js"></script>
+  <script src="js/pages/admin.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('[SW] Registered:', reg.scope))
+          .catch(err => console.warn('[SW] Registration failed:', err));
+      });
+    }
+
+    // PWA Install Prompt
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallBanner();
+    });
+
+    function showInstallBanner() {
+      // Only show if not already installed
+      if (window.matchMedia('(display-mode: standalone)').matches) return;
+      const banner = document.createElement('div');
+      banner.id = 'install-banner';
+      banner.style.cssText = `
+        position:fixed; bottom:calc(70px + 16px); left:16px; right:16px;
+        background:#1A1A1A; color:white; border-radius:16px;
+        padding:14px 16px; display:flex; align-items:center; gap:12px;
+        z-index:200; box-shadow:0 8px 24px rgba(0,0,0,0.3);
+        animation:slideUp 0.3s ease;
+        max-width:calc(480px - 32px); margin:0 auto;
+      `;
+      banner.innerHTML = `
+        <span style="display:flex;align-items:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="#006838" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:700;">Add to Home Screen</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.6);">Install ElectroHub for a faster experience</div>
+        </div>
+        <button onclick="installApp()" style="
+          background:#006838;color:white;border:none;
+          padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;
+        ">Install</button>
+        <button onclick="this.parentElement.remove()" style="
+          background:none;color:rgba(255,255,255,0.4);border:none;
+          font-size:20px;cursor:pointer;padding:0 4px;
+        ">&times;</button>
+      `;
+      document.body.appendChild(banner);
+      setTimeout(() => banner?.remove(), 15000);
+    }
+
+    function installApp() {
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.remove();
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(result => {
+          if (result.outcome === 'accepted') {
+            console.log('[PWA] User accepted install');
+          }
+          deferredInstallPrompt = null;
+        });
+      }
+    }
+  </script>
+
+  <!-- FLOATING DUAL CHAT WIDGET (WhatsApp + Live Support) -->
+  <style>
+    .chat-widget-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 95;
+      pointer-events: none;
+    }
+    .chat-widget-container > * { pointer-events: all; }
+    .chat-help-text {
+      position: absolute;
+      bottom: 68px;
+      right: 0;
+      background: white;
+      color: #333;
+      padding: 10px 16px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .chat-help-text.visible { opacity: 1; transform: translateY(0); }
+    .chat-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .chat-options.active { opacity: 1; transform: translateY(0); pointer-events: all; }
+    .chat-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 10px 16px;
+      border-radius: 50px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.18);
+      cursor: pointer;
+      min-width: 185px;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+    .chat-option:hover { transform: translateX(-4px); }
+    .chat-option-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: white;
+    }
+    .chat-toggle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #006838 0%, #00A854 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,104,56,0.4);
+      margin-left: auto;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .chat-toggle-btn.active {
+      background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
+      transform: rotate(45deg);
+    }
+    @media (max-width: 959px) {
+      .chat-widget-container { bottom: 84px; right: 16px; }
+      .chat-toggle-btn { width: 48px; height: 48px; }
+    }
+  </style>
+
+  <div class="chat-widget-container" id="chat-widget">
+    <div class="chat-help-text" id="chatHelpText">We are here to help 👋</div>
+    <div class="chat-options" id="chatOptions">
+      <a href="https://wa.me/233302000000?text=Hello%20ElectroHub!%20I%20need%20help%20with%20a%20product."
+         target="_blank" rel="noopener noreferrer" class="chat-option">
+        <div class="chat-option-icon" style="background:#25D366;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:#1A1A1A;">WhatsApp</div>
+          <div style="font-size:11px; color:#666;">Chat on WhatsApp</div>
+        </div>
+      </a>
+      <button type="button" class="chat-option" onclick="toggleChatMenu(false); openSupportModal();">
+        <div class="chat-option-icon" style="background:#006838;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:14px; font-weight:700; color:#1A1A1A;">Live Support</div>
+          <div style="font-size:11px; color:#666;">Message our Accra team</div>
+        </div>
+      </button>
+    </div>
+    <button type="button" class="chat-toggle-btn" id="chatToggle" onclick="toggleChatMenu()" aria-label="Toggle support chat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
+
+  <script>
+    function toggleChatMenu(forceState) {
+      const btn = document.getElementById('chatToggle');
+      const opts = document.getElementById('chatOptions');
+      const help = document.getElementById('chatHelpText');
+      const isOpen = typeof forceState === 'boolean' ? !forceState : opts.classList.contains('active');
+      opts.classList.toggle('active', !isOpen);
+      btn.classList.toggle('active', !isOpen);
+      if (!isOpen && help) help.classList.remove('visible');
+    }
+    setTimeout(() => {
+      const help = document.getElementById('chatHelpText');
+      if (help && !document.getElementById('chatOptions')?.classList.contains('active')) {
+        help.classList.add('visible');
+        setTimeout(() => help.classList.remove('visible'), 5000);
+      }
+    }, 2500);
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#chat-widget')) toggleChatMenu(false);
+    });
+  </script>
+
+</body>
+</html>

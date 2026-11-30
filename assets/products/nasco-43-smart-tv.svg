@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <defs><linearGradient id="tv3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>
+  <rect x="38" y="40" width="244" height="140" rx="6" fill="#1F2937" stroke="#4B5563" stroke-width="3"/>
+  <rect x="44" y="46" width="232" height="128" rx="3" fill="url(#tv3)"/>
+  <text x="160" y="116" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-size="16" font-weight="800">SMART 43"</text>
+  <path d="M95 180 L84 202 M225 180 L236 202" stroke="#4B5563" stroke-width="5" stroke-linecap="round"/>
+</svg>

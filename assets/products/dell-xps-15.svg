@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <defs><linearGradient id="xpsScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs>
+  <rect x="44" y="30" width="232" height="146" rx="8" fill="#111827" stroke="#D1D5DB" stroke-width="3"/>
+  <rect x="50" y="36" width="220" height="134" rx="4" fill="url(#xpsScreen)"/>
+  <circle cx="160" cy="103" r="28" fill="#FFFFFF" opacity="0.16"/>
+  <path d="M20 176 H300 L290 192 H30 Z" fill="#E5E7EB"/>
+  <rect x="135" y="178" width="50" height="4" rx="2" fill="#9CA3AF"/>
+</svg>

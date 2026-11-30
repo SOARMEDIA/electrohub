@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <defs><linearGradient id="hpScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs>
+  <rect x="48" y="32" width="224" height="142" rx="8" fill="#374151" stroke="#D1D5DB" stroke-width="2.5"/>
+  <rect x="56" y="40" width="208" height="124" rx="3" fill="url(#hpScreen)"/>
+  <path d="M26 174 H294 L286 190 H34 Z" fill="#D1D5DB"/>
+  <rect x="128" y="176" width="64" height="6" rx="3" fill="#9CA3AF"/>
+</svg>

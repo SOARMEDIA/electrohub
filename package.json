@@ -1,0 +1,14 @@
+{
+  "name": "electrohub",
+  "version": "1.0.0",
+  "description": "ElectroHub - Ghana's Premier Electronics Store (Full-Stack PWA)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js",
+    "assets": "python scripts/generate_assets.py"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

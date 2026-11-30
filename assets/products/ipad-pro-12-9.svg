@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240">
+  <defs><linearGradient id="ipadBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="50%" stop-color="#EC4899"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient></defs>
+  <rect x="38" y="28" width="204" height="164" rx="14" fill="#1F2937" stroke="#6B7280" stroke-width="3"/>
+  <rect x="48" y="38" width="184" height="144" rx="8" fill="url(#ipadBg)"/>
+  <rect x="52" y="200" width="176" height="8" rx="4" fill="#E5E7EB"/>
+  <polygon points="228,200 242,204 228,208" fill="#9CA3AF"/>
+</svg>
