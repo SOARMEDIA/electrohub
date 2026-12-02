@@ -25,6 +25,7 @@ const Api = (() => {
       const qs = new URLSearchParams(params).toString();
       return request(`/api/products${qs ? '?' + qs : ''}`);
     },
+    getStorefrontConfig: () => request('/api/storefront'),
     getProduct: (id) => request(`/api/products/${id}`),
     submitReview: (id, payload) =>
       request(`/api/products/${id}/reviews`, { method: 'POST', body: JSON.stringify(payload) }),
@@ -78,5 +79,14 @@ const Api = (() => {
       request(`/api/admin/support/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
     uploadImage: (filename, dataUrl) =>
       request('/api/admin/upload', { method: 'POST', body: JSON.stringify({ filename, dataUrl }) }),
+    getMediaLibrary: () => request('/api/admin/media'),
+    deleteMediaFile: (name) => request(`/api/admin/media/${encodeURIComponent(name)}`, { method: 'DELETE' }),
+    saveBanner: (id, payload) =>
+      id
+        ? request(`/api/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(payload) })
+        : request('/api/admin/banners', { method: 'POST', body: JSON.stringify(payload) }),
+    deleteBanner: (id) => request(`/api/admin/banners/${id}`, { method: 'DELETE' }),
+    updateStoreSettings: (payload) =>
+      request('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   };
 })();

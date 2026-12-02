@@ -150,9 +150,17 @@ function createAppServer(options = {}) {
     const currentUser = storeDb.getUserByToken(token);
 
     try {
-      // ===== HEALTH =====
+      // ===== HEALTH & STOREFRONT CONFIG =====
       if (method === 'GET' && pathname === '/api/health') {
         sendJson(res, 200, { ok: true, service: 'electrohub', time: new Date().toISOString() });
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/storefront') {
+        sendJson(res, 200, {
+          banners: storeDb.listBanners(true),
+          settings: storeDb.getSettings(),
+        });
         return;
       }
 
@@ -412,7 +420,7 @@ function createAppServer(options = {}) {
         }
 
         if (method === 'POST' && pathname === '/api/admin/upload') {
-          const body = await readJsonBody(req, 5 * 1024 * 1024);
+          const body = await readJsonBody(req, 12 * 1024 * 1024);
           const match = String(body.dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,([A-Za-z0-9+/=]+)$/i);
           if (!match) {
             sendJson(res, 400, { error: 'Please upload a valid PNG, JPG, WEBP, or SVG image' });
@@ -427,8 +435,76 @@ function createAppServer(options = {}) {
           const outName = `${baseName}-${Date.now()}${ext}`;
           const uploadDir = path.join(ROOT_DIR, 'assets', 'products', 'uploads');
           fs.mkdirSync(uploadDir, { recursive: true });
-          fs.writeFileSync(path.join(uploadDir, outName), Buffer.from(match[2], 'base64'));
-          sendJson(res, 201, { url: `/assets/products/uploads/${outName}` });
+          const buf = Buffer.from(match[2], 'base64');
+          fs.writeFileSync(path.join(uploadDir, outName), buf);
+          sendJson(res, 201, { url: `/assets/products/uploads/${outName}`, name: outName, size: buf.length });
+          return;
+        }
+
+        if (method === 'GET' && pathname === '/api/admin/media') {
+          const uploadDir = path.join(ROOT_DIR, 'assets', 'products', 'uploads');
+          const builtInDir = path.join(ROOT_DIR, 'assets', 'products');
+          const files = [];
+          if (fs.existsSync(uploadDir)) {
+            for (const name of fs.readdirSync(uploadDir)) {
+              const full = path.join(uploadDir, name);
+              const stat = fs.statSync(full);
+              if (stat.isFile()) {
+                files.push({ name, url: `/assets/products/uploads/${name}`, size: stat.size, custom: true, mtime: stat.mtimeMs });
+              }
+            }
+          }
+          if (fs.existsSync(builtInDir)) {
+            for (const name of fs.readdirSync(builtInDir)) {
+              const full = path.join(builtInDir, name);
+              const stat = fs.statSync(full);
+              if (stat.isFile()) {
+                files.push({ name, url: `/assets/products/${name}`, size: stat.size, custom: false, mtime: stat.mtimeMs });
+              }
+            }
+          }
+          files.sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || b.mtime - a.mtime);
+          sendJson(res, 200, { files });
+          return;
+        }
+
+        const mediaDelMatch = pathname.match(/^\/api\/admin\/media\/([^/]+)$/);
+        if (method === 'DELETE' && mediaDelMatch) {
+          const safeName = path.basename(decodeURIComponent(mediaDelMatch[1]));
+          const target = path.join(ROOT_DIR, 'assets', 'products', 'uploads', safeName);
+          if (!fs.existsSync(target)) {
+            sendJson(res, 404, { error: 'Uploaded file not found' });
+            return;
+          }
+          fs.unlinkSync(target);
+          sendJson(res, 200, { ok: true });
+          return;
+        }
+
+        if (method === 'POST' && pathname === '/api/admin/banners') {
+          const body = await readJsonBody(req);
+          const banner = storeDb.saveBanner(null, body);
+          sendJson(res, 201, { banner });
+          return;
+        }
+
+        const adminBannerMatch = pathname.match(/^\/api\/admin\/banners\/(\d+)$/);
+        if (method === 'PUT' && adminBannerMatch) {
+          const body = await readJsonBody(req);
+          const banner = storeDb.saveBanner(adminBannerMatch[1], body);
+          sendJson(res, 200, { banner });
+          return;
+        }
+        if (method === 'DELETE' && adminBannerMatch) {
+          storeDb.deleteBanner(adminBannerMatch[1]);
+          sendJson(res, 200, { ok: true });
+          return;
+        }
+
+        if (method === 'PUT' && pathname === '/api/admin/settings') {
+          const body = await readJsonBody(req);
+          const settings = storeDb.updateSettings(body);
+          sendJson(res, 200, { settings });
           return;
         }
       }

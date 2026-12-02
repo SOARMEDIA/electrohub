@@ -2,8 +2,8 @@
 // ELECTROHUB SERVICE WORKER (Network-First for fresh UI)
 // ===========================
 
-const STATIC_CACHE = 'electrohub-static-v7';
-const DYNAMIC_CACHE = 'electrohub-dynamic-v7';
+const STATIC_CACHE = 'electrohub-static-v8';
+const DYNAMIC_CACHE = 'electrohub-dynamic-v8';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

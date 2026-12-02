@@ -42,6 +42,9 @@ function drawProductDetail(product) {
   const discount = product.oldPrice ? discountPercent(product.oldPrice, product.price) : 0;
   const related = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
   const outOfStock = product.stock <= 0;
+  const gallery = (Array.isArray(product.gallery) && product.gallery.length)
+    ? product.gallery
+    : (product.imageUrl ? [product.imageUrl] : []);
 
   document.getElementById('page-product').innerHTML = `
     <!-- HEADER -->
@@ -66,7 +69,7 @@ function drawProductDetail(product) {
           background: var(--grey-5);
           display:flex; align-items:center; justify-content:center;
           height:260px; padding:24px; position:relative;">
-          <div style="width:220px; height:220px; display:flex; align-items:center; justify-content:center;">
+          <div id="product-main-visual" style="width:220px; height:220px; display:flex; align-items:center; justify-content:center;">
             ${renderProductVisual(product)}
           </div>
           ${discount > 0 ? `
@@ -90,6 +93,17 @@ function drawProductDetail(product) {
               font-size:13px; font-weight:700;">${escapeHtml(product.badge)}</div>
           ` : ''}
         </div>
+
+        ${gallery.length > 1 ? `
+          <div id="product-thumbs" style="display:flex; gap:10px; overflow-x:auto; padding:12px 16px 0;">
+            ${gallery.map((url, idx) => `
+              <button type="button" onclick="selectGalleryImage('${escapeHtml(url)}', this)"
+                style="width:58px; height:58px; border-radius:12px; background:var(--grey-5); padding:6px; flex-shrink:0; border:2px solid ${idx === 0 ? 'var(--primary)' : 'transparent'};">
+                <img src="${escapeHtml(url)}" alt="" style="width:100%; height:100%; object-fit:contain;">
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
 
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; padding:0 16px;">
           <div style="padding:10px; background:var(--grey-5); border-radius:var(--radius-md); text-align:center; font-size:12px;">
@@ -336,6 +350,17 @@ function toggleDescription() {
     short.style.display = 'block';
     full.style.display = 'none';
   }
+}
+
+function selectGalleryImage(url, btn) {
+  const main = document.getElementById('product-main-visual');
+  if (main) {
+    main.innerHTML = `<img src="${escapeHtml(url)}" alt="Product view" style="width:100%; height:100%; object-fit:contain;">`;
+  }
+  document.querySelectorAll('#product-thumbs button').forEach(b => {
+    b.style.borderColor = 'transparent';
+  });
+  if (btn) btn.style.borderColor = 'var(--primary)';
 }
 
 function selectColor(color, btn) {

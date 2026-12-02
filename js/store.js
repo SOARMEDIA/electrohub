@@ -12,6 +12,19 @@ const Store = (() => {
     addresses: [],
     promo: null, // { code, discountPct, discountAmount }
     recentSearches: ['MacBook Pro', 'iPhone 15', 'Samsung Galaxy', 'AirPods'],
+    storefrontConfig: {
+      banners: [],
+      settings: {
+        storeName: 'ElectroHub',
+        announcement: 'Nationwide Delivery in Ghana · Free Shipping Over ₵1,000 · Pay via MoMo, Card or Cash',
+        phone: '+233 30 200 0000',
+        whatsapp: '233302000000',
+        address: 'Osu Oxford St, Accra',
+        freeDeliveryMin: '1000',
+        deliveryFee: '50',
+        expressFee: '80',
+      },
+    },
     currentPage: 'home',
     searchQuery: '',
     activeCategory: 'all',
@@ -58,6 +71,19 @@ const Store = (() => {
   }
 
   async function syncFromServer() {
+    try {
+      const cfg = await Api.getStorefrontConfig();
+      if (cfg && (Array.isArray(cfg.banners) || cfg.settings)) {
+        state.storefrontConfig = {
+          banners: cfg.banners || [],
+          settings: { ...state.storefrontConfig.settings, ...(cfg.settings || {}) },
+        };
+        applyStorefrontBranding();
+      }
+    } catch {
+      // keep default storefront config
+    }
+
     try {
       const { products } = await Api.getProducts();
       setProducts(products);
@@ -289,6 +315,21 @@ const Store = (() => {
     persist();
   }
 
+  function applyStorefrontBranding() {
+    const s = state.storefrontConfig.settings || {};
+    const waLink = document.querySelector('#chat-widget a[href*="wa.me"]');
+    if (waLink && s.whatsapp) {
+      const digits = String(s.whatsapp).replace(/\D/g, '');
+      waLink.href = `https://wa.me/${digits}?text=Hello%20${encodeURIComponent(s.storeName || 'ElectroHub')}!%20I%20need%20help%20with%20a%20product.`;
+    }
+    const footerPhone = document.getElementById('footer-phone');
+    if (footerPhone && s.phone) footerPhone.textContent = s.phone;
+    const footerAddr = document.getElementById('footer-address');
+    if (footerAddr && s.address) footerAddr.textContent = s.address;
+  }
+
+  function getStorefrontConfig() { return state.storefrontConfig; }
+
   // ===== NAVIGATION STATE =====
   function getCurrentPage() { return state.currentPage; }
   function setCurrentPage(page) { state.currentPage = page; }
@@ -335,6 +376,7 @@ const Store = (() => {
     getOrders, setOrders, upsertOrder,
     getRecentSearches, addRecentSearch, removeRecentSearch,
     getCurrentPage, setCurrentPage,
+    getStorefrontConfig,
     getSearchQuery, setSearchQuery,
     getActiveCategory, setActiveCategory,
     updateAllBadges,

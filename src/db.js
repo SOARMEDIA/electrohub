@@ -597,6 +597,16 @@ function verifyPassword(password, stored) {
 
 function formatProductRow(row) {
   if (!row) return null;
+  const imageUrl = row.image_url || '';
+  let gallery = [];
+  try {
+    gallery = JSON.parse(row.gallery_json || '[]');
+  } catch {
+    gallery = [];
+  }
+  if (imageUrl && !gallery.includes(imageUrl)) {
+    gallery = [imageUrl, ...gallery];
+  }
   return {
     id: row.id,
     name: row.name,
@@ -611,7 +621,8 @@ function formatProductRow(row) {
     colors: JSON.parse(row.colors_json || '[]'),
     specs: JSON.parse(row.specs_json || '{}'),
     description: row.description,
-    imageUrl: row.image_url,
+    imageUrl,
+    gallery,
     featured: Boolean(row.featured),
   };
 }
@@ -759,7 +770,29 @@ function createStoreDatabase(dbPath) {
       admin_reply TEXT DEFAULT '',
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS banners (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tag TEXT NOT NULL,
+      title TEXT NOT NULL,
+      subtitle TEXT DEFAULT '',
+      action_category TEXT NOT NULL DEFAULT 'all',
+      image_url TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS store_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
+
+  // Safe migration for existing databases lacking gallery_json
+  const productCols = db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
+  if (!productCols.includes('gallery_json')) {
+    db.exec("ALTER TABLE products ADD COLUMN gallery_json TEXT NOT NULL DEFAULT '[]';");
+  }
 
   function seedIfEmpty() {
     const insertProduct = db.prepare(`
@@ -807,6 +840,29 @@ function createStoreDatabase(dbPath) {
       insertPromo.run('ELECTRO10', 10, 0);
       insertPromo.run('NEWUSER', 15, 500);
       insertPromo.run('SAVE20', 20, 5000);
+    }
+
+    const bannerCount = db.prepare('SELECT COUNT(*) AS count FROM banners').get().count;
+    if (bannerCount === 0) {
+      const insertBanner = db.prepare('INSERT INTO banners (tag, title, subtitle, action_category, image_url, sort_order, active) VALUES (?, ?, ?, ?, ?, ?, 1)');
+      insertBanner.run('HOT DEALS', 'Latest Phones & Laptops', 'Genuine Apple, Samsung, HP & Dell deals across Ghana', 'phones', '/assets/products/iphone-15-pro-max.svg', 1);
+      insertBanner.run('HOME APPLIANCES', '4K TVs, Fridges & ACs', 'LG, Samsung, Nasco & Bruhm with official warranty', 'tvs', '/assets/products/lg-65-oled-tv.svg', 2);
+      insertBanner.run('PRO WORKSTATIONS', 'MacBook Pro & ThinkPad', 'Power your work with free delivery over ₵1,000', 'laptops', '/assets/products/macbook-pro-14.svg', 3);
+    }
+
+    const defaultSettings = {
+      storeName: 'ElectroHub',
+      announcement: 'Nationwide Delivery in Ghana · Free Shipping Over ₵1,000 · Pay via MoMo, Card or Cash',
+      phone: '+233 30 200 0000',
+      whatsapp: '233302000000',
+      address: 'Osu Oxford St, Accra',
+      freeDeliveryMin: '1000',
+      deliveryFee: '50',
+      expressFee: '80',
+    };
+    const insertSetting = db.prepare('INSERT OR IGNORE INTO store_settings (key, value) VALUES (?, ?)');
+    for (const [k, v] of Object.entries(defaultSettings)) {
+      insertSetting.run(k, v);
     }
 
     const userCount = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
@@ -1387,7 +1443,74 @@ function createStoreDatabase(dbPath) {
       recentOrders: orders.slice(0, 20).map(formatOrder),
       promos: listPromos(),
       tickets: listAllSupportTickets(),
+      banners: listBanners(false),
+      settings: getSettings(),
     };
+  }
+
+  // ===== BANNERS & STORE SETTINGS =====
+  function listBanners(activeOnly = true) {
+    const sql = activeOnly
+      ? 'SELECT id, tag, title, subtitle, action_category AS action, image_url AS image, sort_order AS sortOrder, active FROM banners WHERE active = 1 ORDER BY sort_order ASC, id ASC'
+      : 'SELECT id, tag, title, subtitle, action_category AS action, image_url AS image, sort_order AS sortOrder, active FROM banners ORDER BY sort_order ASC, id ASC';
+    return db.prepare(sql).all().map(b => ({ ...b, active: Boolean(b.active) }));
+  }
+
+  function saveBanner(id, data) {
+    if (!data.title || !data.image) throw new Error('Banner title and image are required');
+    if (id) {
+      const existing = db.prepare('SELECT * FROM banners WHERE id = ?').get(Number(id));
+      if (!existing) throw new Error('Banner not found');
+      db.prepare(`
+        UPDATE banners SET tag = ?, title = ?, subtitle = ?, action_category = ?, image_url = ?, sort_order = ?, active = ? WHERE id = ?
+      `).run(
+        String(data.tag || existing.tag).trim(),
+        String(data.title).trim(),
+        String(data.subtitle || '').trim(),
+        String(data.action || 'all').trim(),
+        String(data.image).trim(),
+        Number(data.sortOrder ?? existing.sort_order),
+        data.active === false ? 0 : 1,
+        Number(id)
+      );
+      return listBanners(false).find(b => b.id === Number(id));
+    }
+    const res = db.prepare(`
+      INSERT INTO banners (tag, title, subtitle, action_category, image_url, sort_order, active)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      String(data.tag || 'FEATURED').trim(),
+      String(data.title).trim(),
+      String(data.subtitle || '').trim(),
+      String(data.action || 'all').trim(),
+      String(data.image).trim(),
+      Number(data.sortOrder || 0),
+      data.active === false ? 0 : 1
+    );
+    return listBanners(false).find(b => b.id === Number(res.lastInsertRowid));
+  }
+
+  function deleteBanner(id) {
+    const res = db.prepare('DELETE FROM banners WHERE id = ?').run(Number(id));
+    if (res.changes === 0) throw new Error('Banner not found');
+  }
+
+  function getSettings() {
+    const rows = db.prepare('SELECT key, value FROM store_settings').all();
+    const map = {};
+    for (const r of rows) map[r.key] = r.value;
+    return map;
+  }
+
+  function updateSettings(updates = {}) {
+    const stmt = db.prepare('INSERT INTO store_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+    const allowed = ['storeName', 'announcement', 'phone', 'whatsapp', 'address', 'freeDeliveryMin', 'deliveryFee', 'expressFee'];
+    for (const key of allowed) {
+      if (updates[key] !== undefined) {
+        stmt.run(key, String(updates[key]).trim());
+      }
+    }
+    return getSettings();
   }
 
   // ===== PROMOS ADMIN =====
@@ -1484,10 +1607,18 @@ function createStoreDatabase(dbPath) {
       ac: '/assets/products/bruhm-1-5hp-ac.svg',
       accessories: '/assets/products/anker-65w-gan-charger.svg',
     };
+    const galleryList = Array.isArray(data.gallery) ? data.gallery.map(u => String(u).trim()).filter(Boolean) : [];
+    const primaryImage = String(data.imageUrl || galleryList[0] || categoryDefaults[data.category] || categoryDefaults.accessories).trim();
+    const mergedGallery = galleryList.length ? galleryList : [primaryImage];
+    const colorsList = Array.isArray(data.colors)
+      ? data.colors.map(c => String(c).trim()).filter(Boolean)
+      : String(data.colors || '').split(',').map(c => c.trim()).filter(Boolean);
+    const specsObj = data.specs && typeof data.specs === 'object' ? data.specs : {};
+
     const res = db
       .prepare(`
-        INSERT INTO products (name, brand, category, price, old_price, rating, reviews_count, badge, stock, colors_json, specs_json, description, image_url, featured, created_at)
-        VALUES (?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO products (name, brand, category, price, old_price, rating, reviews_count, badge, stock, colors_json, specs_json, description, image_url, gallery_json, featured, created_at)
+        VALUES (?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .run(
         String(data.name).trim(),
@@ -1497,10 +1628,11 @@ function createStoreDatabase(dbPath) {
         data.oldPrice ? Number(data.oldPrice) : null,
         data.badge || null,
         Math.max(0, Math.floor(Number(data.stock) || 0)),
-        JSON.stringify(Array.isArray(data.colors) && data.colors.length ? data.colors : ['Black']),
-        JSON.stringify(data.specs && typeof data.specs === 'object' ? data.specs : {}),
+        JSON.stringify(colorsList.length ? colorsList : ['Black']),
+        JSON.stringify(specsObj),
         String(data.description || '').trim(),
-        String(data.imageUrl || categoryDefaults[data.category] || categoryDefaults.accessories).trim(),
+        primaryImage,
+        JSON.stringify(mergedGallery),
         data.featured ? 1 : 0,
         now
       );
@@ -1511,6 +1643,29 @@ function createStoreDatabase(dbPath) {
     const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(Number(id));
     if (!existing) throw new Error('Product not found');
 
+    const colorsJson = data.colors !== undefined
+      ? JSON.stringify(
+          (Array.isArray(data.colors)
+            ? data.colors
+            : String(data.colors).split(',')
+          ).map(c => String(c).trim()).filter(Boolean)
+        )
+      : existing.colors_json;
+
+    const specsJson = data.specs !== undefined && typeof data.specs === 'object'
+      ? JSON.stringify(data.specs)
+      : existing.specs_json;
+
+    let nextImageUrl = data.imageUrl !== undefined && String(data.imageUrl).trim()
+      ? String(data.imageUrl).trim()
+      : existing.image_url;
+    let nextGalleryJson = existing.gallery_json || '[]';
+    if (Array.isArray(data.gallery)) {
+      const cleaned = data.gallery.map(u => String(u).trim()).filter(Boolean);
+      nextGalleryJson = JSON.stringify(cleaned);
+      if (!data.imageUrl && cleaned[0]) nextImageUrl = cleaned[0];
+    }
+
     db.prepare(`
       UPDATE products SET
         name = ?,
@@ -1520,8 +1675,11 @@ function createStoreDatabase(dbPath) {
         old_price = ?,
         badge = ?,
         stock = ?,
+        colors_json = ?,
+        specs_json = ?,
         description = ?,
         image_url = ?,
+        gallery_json = ?,
         featured = ?
       WHERE id = ?
     `).run(
@@ -1532,8 +1690,11 @@ function createStoreDatabase(dbPath) {
       data.oldPrice !== undefined ? (data.oldPrice ? Number(data.oldPrice) : null) : existing.old_price,
       data.badge !== undefined ? (data.badge || null) : existing.badge,
       data.stock !== undefined ? Math.max(0, Math.floor(Number(data.stock))) : existing.stock,
+      colorsJson,
+      specsJson,
       data.description !== undefined ? String(data.description).trim() : existing.description,
-      data.imageUrl !== undefined && String(data.imageUrl).trim() ? String(data.imageUrl).trim() : existing.image_url,
+      nextImageUrl,
+      nextGalleryJson,
       data.featured !== undefined ? (data.featured ? 1 : 0) : existing.featured,
       Number(id)
     );
@@ -1576,6 +1737,11 @@ function createStoreDatabase(dbPath) {
     listUserSupportTickets,
     listAllSupportTickets,
     replySupportTicket,
+    listBanners,
+    saveBanner,
+    deleteBanner,
+    getSettings,
+    updateSettings,
   };
 }
 

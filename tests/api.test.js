@@ -296,5 +296,53 @@ describe('ElectroHub Store API & Database', () => {
     const payCfg = await request('/api/payments/config');
     assert.equal(payCfg.status, 200);
     assert.equal(payCfg.json.currency, 'GHS');
+
+    // Storefront config, banners, settings, media library, & product gallery
+    const sfBefore = await request('/api/storefront');
+    assert.equal(sfBefore.status, 200);
+    assert.ok(sfBefore.json.banners.length >= 3);
+
+    const mediaRes = await request('/api/admin/media', { headers: { Cookie: adminCookie } });
+    assert.equal(mediaRes.status, 200);
+    assert.ok(mediaRes.json.files.length >= 23);
+
+    const bannerRes = await request('/api/admin/banners', {
+      method: 'POST',
+      headers: { Cookie: adminCookie },
+      body: JSON.stringify({
+        tag: 'FLASH',
+        title: 'Weekend Appliance Sale',
+        subtitle: 'Up to 25% off',
+        action: 'fridges',
+        image: '/assets/products/lg-side-by-side-fridge.svg',
+      }),
+    });
+    assert.equal(bannerRes.status, 201);
+
+    const setRes = await request('/api/admin/settings', {
+      method: 'PUT',
+      headers: { Cookie: adminCookie },
+      body: JSON.stringify({ announcement: 'New Weekend Deals Live!' }),
+    });
+    assert.equal(setRes.status, 200);
+    assert.equal(setRes.json.settings.announcement, 'New Weekend Deals Live!');
+
+    const galleryProd = await request('/api/admin/products', {
+      method: 'POST',
+      headers: { Cookie: adminCookie },
+      body: JSON.stringify({
+        name: 'Gallery Phone Pro',
+        brand: 'Apple',
+        category: 'phones',
+        price: 5500,
+        stock: 4,
+        colors: ['Midnight', 'Starlight'],
+        specs: { Storage: '256GB', Warranty: '1 Year' },
+        gallery: ['/assets/products/iphone-15-pro-max.svg', '/assets/products/airpods-pro-2nd-gen.svg'],
+      }),
+    });
+    assert.equal(galleryProd.status, 201);
+    assert.equal(galleryProd.json.product.gallery.length, 2);
+    assert.equal(galleryProd.json.product.specs.Storage, '256GB');
   });
 });

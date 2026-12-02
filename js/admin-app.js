@@ -6,10 +6,12 @@ const AdminApp = (() => {
   let user = null;
   let summary = null;
   let products = [];
-  let activeTab = 'overview'; // overview | orders | products | promos | support
+  let mediaFiles = [];
+  let activeTab = 'overview'; // overview | orders | products | media | storefront | promos | support
   let orderFilter = 'All';
   let productSearch = '';
-  let uploadedImageUrl = '';
+  let modalGallery = [];
+  let modalSpecs = [];
 
   async function init() {
     try {
@@ -28,9 +30,14 @@ const AdminApp = (() => {
 
   async function loadDashboard() {
     try {
-      const [sumRes, prodRes] = await Promise.all([Api.getAdminSummary(), Api.getProducts()]);
+      const [sumRes, prodRes, mediaRes] = await Promise.all([
+        Api.getAdminSummary(),
+        Api.getProducts(),
+        Api.getMediaLibrary().catch(() => ({ files: [] })),
+      ]);
       summary = sumRes;
       products = prodRes.products || [];
+      mediaFiles = mediaRes.files || [];
       renderShell();
     } catch (err) {
       Toast.show(err.message, 'error');
@@ -110,6 +117,8 @@ const AdminApp = (() => {
       { id: 'overview', label: 'Overview' },
       { id: 'orders', label: 'Orders', badge: summary.activeOrders },
       { id: 'products', label: 'Products', badge: summary.totalProducts },
+      { id: 'media', label: 'Media & Uploads', badge: mediaFiles.filter(f => f.custom).length },
+      { id: 'storefront', label: 'Banners & Store Info' },
       { id: 'promos', label: 'Promo Codes', badge: (summary.promos || []).length },
       { id: 'support', label: 'Support Inbox', badge: summary.openTicketsCount || 0 },
     ];
@@ -143,11 +152,12 @@ const AdminApp = (() => {
         <div class="adm-main">
           <header class="adm-topbar">
             <div>
-              <div style="font-size:18px; font-weight:800; color:var(--dark); text-transform:capitalize;">${activeTab}</div>
+              <div style="font-size:18px; font-weight:800; color:var(--dark); text-transform:capitalize;">${activeTab.replace('storefront', 'Banners & Store Info')}</div>
               <div style="font-size:12px; color:var(--grey-2);">Signed in as ${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)} (${escapeHtml(user.email)})</div>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button class="btn btn-ghost btn-sm" onclick="AdminApp.loadDashboard()">Refresh Data</button>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="AdminApp.loadDashboard()">Refresh</button>
+              <button class="btn btn-outline btn-sm" onclick="AdminApp.setTab('media')">Upload Images</button>
               <button class="btn btn-primary btn-sm" onclick="AdminApp.openProductModal()">+ Add Product</button>
             </div>
           </header>
@@ -156,6 +166,8 @@ const AdminApp = (() => {
             ${activeTab === 'overview' ? renderOverview() : ''}
             ${activeTab === 'orders' ? renderOrders() : ''}
             ${activeTab === 'products' ? renderProducts() : ''}
+            ${activeTab === 'media' ? renderMediaLibrary() : ''}
+            ${activeTab === 'storefront' ? renderStorefrontManager() : ''}
             ${activeTab === 'promos' ? renderPromos() : ''}
             ${activeTab === 'support' ? renderSupport() : ''}
           </main>
@@ -290,6 +302,7 @@ const AdminApp = (() => {
               <tr>
                 <th>Product</th>
                 <th>Category</th>
+                <th>Gallery / Specs</th>
                 <th>Price</th>
                 <th>Stock</th>
                 <th>Actions</th>
@@ -308,6 +321,7 @@ const AdminApp = (() => {
                     </div>
                   </td>
                   <td style="text-transform:capitalize;">${escapeHtml(p.category)}</td>
+                  <td style="font-size:12px; color:var(--grey-2);">${(p.gallery || [p.imageUrl]).length} photo(s) · ${Object.keys(p.specs || {}).length} spec(s)</td>
                   <td><strong style="color:var(--primary);">${formatPrice(p.price)}</strong>${p.oldPrice ? `<div style="font-size:11px; color:var(--grey-3); text-decoration:line-through;">${formatPrice(p.oldPrice)}</div>` : ''}</td>
                   <td>
                     <span style="font-weight:700; color:${p.stock <= 5 ? 'var(--error)' : 'var(--success)'};">${p.stock}</span>
@@ -328,9 +342,244 @@ const AdminApp = (() => {
     `;
   }
 
-  function openProductModal(productId = null) {
+  // ===== MEDIA LIBRARY & MULTI-FILE UPLOAD PAGE =====
+  function renderMediaLibrary() {
+    const customFiles = mediaFiles.filter(f => f.custom);
+    const builtInFiles = mediaFiles.filter(f => !f.custom);
+
+    return `
+      <div class="adm-panel">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:6px;">Upload Product &amp; Banner Images</h3>
+        <p style="font-size:13px; color:var(--grey-2); margin-bottom:14px;">Select or drag-and-drop multiple PNG, JPG, WEBP, or SVG photos at once (up to 8 MB each).</p>
+
+        <div class="adm-dropzone" id="adm-dropzone"
+          onclick="document.getElementById('adm-multi-upload').click()"
+          ondragover="event.preventDefault(); this.classList.add('dragover')"
+          ondragleave="this.classList.remove('dragover')"
+          ondrop="event.preventDefault(); this.classList.remove('dragover'); AdminApp.uploadFiles(event.dataTransfer.files)">
+          <div style="font-size:15px; font-weight:700; color:var(--dark); margin-bottom:4px;">Click to browse or drop images here</div>
+          <div style="font-size:12px; color:var(--grey-2);">Images are saved directly to /assets/products/uploads/ and ready for products &amp; banners</div>
+          <input type="file" id="adm-multi-upload" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" onchange="AdminApp.uploadFiles(this.files)">
+        </div>
+
+        <h4 style="font-size:14px; font-weight:700; margin-bottom:12px;">Uploaded Photos (${customFiles.length})</h4>
+        ${customFiles.length === 0 ? `
+          <p style="font-size:13px; color:var(--grey-2); margin-bottom:20px;">No custom photos uploaded yet. Upload images above to start replacing placeholder icons with real product photos.</p>
+        ` : `
+          <div class="adm-media-grid" style="margin-bottom:24px;">
+            ${customFiles.map(f => renderMediaCard(f)).join('')}
+          </div>
+        `}
+
+        <h4 style="font-size:14px; font-weight:700; margin-bottom:12px;">Built-in Store Artwork (${builtInFiles.length})</h4>
+        <div class="adm-media-grid">
+          ${builtInFiles.map(f => renderMediaCard(f)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMediaCard(file) {
+    const kb = Math.max(1, Math.round((file.size || 0) / 1024));
+    return `
+      <div class="adm-media-card">
+        <div class="adm-media-thumb">
+          <img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}">
+        </div>
+        <div style="font-size:12px; font-weight:600; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+        <div style="font-size:11px; color:var(--grey-2);">${kb} KB</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" style="flex:1; padding:5px 8px;" onclick="AdminApp.copyMediaUrl('${escapeHtml(file.url)}')">Copy</button>
+          <button class="btn btn-primary btn-sm" style="flex:1; padding:5px 8px;" onclick="AdminApp.newProductWithImage('${escapeHtml(file.url)}')">+ Product</button>
+          ${file.custom ? `<button class="btn btn-ghost btn-sm" style="color:var(--error); padding:5px 8px;" onclick="AdminApp.deleteMedia('${escapeHtml(file.name)}')">Del</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  async function uploadFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let uploadedCount = 0;
+    for (const file of files) {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        await Api.uploadImage(file.name, dataUrl);
+        uploadedCount++;
+      } catch (err) {
+        Toast.show(`${file.name}: ${err.message}`, 'error');
+      }
+    }
+    if (uploadedCount > 0) {
+      Toast.show(`Uploaded ${uploadedCount} image${uploadedCount > 1 ? 's' : ''}!`, 'success');
+      await loadDashboard();
+    }
+  }
+
+  // ===== BANNERS & STORE SETTINGS PAGE =====
+  function renderStorefrontManager() {
+    const banners = summary.banners || [];
+    const s = summary.settings || {};
+
+    return `
+      <div class="adm-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:16px; font-weight:700;">Hero Banners</h3>
+            <p style="font-size:12px; color:var(--grey-2);">Control the promotional slides shown on your storefront home page.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="AdminApp.openBannerModal()">+ Add Banner</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          ${banners.map(b => `
+            <div style="display:flex; align-items:center; gap:14px; padding:12px; background:var(--grey-5); border-radius:var(--radius-md); flex-wrap:wrap;">
+              <img src="${escapeHtml(b.image)}" alt="" style="width:72px; height:54px; object-fit:contain; background:var(--dark); border-radius:8px; padding:6px;">
+              <div style="flex:1; min-width:180px;">
+                <span class="badge ${b.active ? 'badge-primary' : 'badge-grey'}">${escapeHtml(b.tag)} ${b.active ? '' : '(Paused)'}</span>
+                <div style="font-size:14px; font-weight:700; margin-top:4px;">${escapeHtml(b.title)}</div>
+                <div style="font-size:12px; color:var(--grey-2);">${escapeHtml(b.subtitle)} · Links to <strong>${escapeHtml(b.action)}</strong></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="AdminApp.openBannerModal(${b.id})">Edit</button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--error);" onclick="AdminApp.deleteBanner(${b.id})">Delete</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="adm-panel">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">Store Contact, Delivery &amp; Announcement Settings</h3>
+        <div class="form-group">
+          <label class="input-label">Top Announcement Bar Text</label>
+          <input class="input" id="st-announcement" value="${escapeHtml(s.announcement || '')}">
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+          <div class="form-group">
+            <label class="input-label">Store Name</label>
+            <input class="input" id="st-name" value="${escapeHtml(s.storeName || 'ElectroHub')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Support Phone</label>
+            <input class="input" id="st-phone" value="${escapeHtml(s.phone || '')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">WhatsApp Number (digits, e.g. 233302000000)</label>
+            <input class="input" id="st-whatsapp" value="${escapeHtml(s.whatsapp || '')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Store Address</label>
+            <input class="input" id="st-address" value="${escapeHtml(s.address || '')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Free Delivery Min (₵)</label>
+            <input class="input" id="st-freemin" type="number" value="${escapeHtml(s.freeDeliveryMin || '1000')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Standard Fee (₵)</label>
+            <input class="input" id="st-delfee" type="number" value="${escapeHtml(s.deliveryFee || '50')}">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Express Fee (₵)</label>
+            <input class="input" id="st-expfee" type="number" value="${escapeHtml(s.expressFee || '80')}">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="AdminApp.saveStoreSettings()">Save Store Settings</button>
+      </div>
+    `;
+  }
+
+  function openBannerModal(bannerId = null) {
+    const b = bannerId ? (summary.banners || []).find(x => x.id === bannerId) : null;
+    const cats = ['all', 'phones', 'laptops', 'tablets', 'tvs', 'fridges', 'ac', 'accessories'];
+    document.getElementById('adm-modal-host').innerHTML = `
+      <div class="adm-modal-backdrop" onclick="if(event.target===this) AdminApp.closeModal()">
+        <div class="adm-modal">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="font-size:18px; font-weight:800;">${b ? 'Edit Banner' : 'Add Hero Banner'}</h3>
+            <button style="font-size:22px; color:var(--grey-2);" onclick="AdminApp.closeModal()">&times;</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="input-label">Badge Tag *</label>
+              <input class="input" id="bn-tag" value="${escapeHtml(b?.tag || 'HOT DEALS')}">
+            </div>
+            <div class="form-group">
+              <label class="input-label">Target Category</label>
+              <select class="input" id="bn-action">
+                ${cats.map(c => `<option value="${c}" ${b?.action === c ? 'selected' : ''}>${c.toUpperCase()}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="input-label">Headline Title *</label>
+            <input class="input" id="bn-title" value="${escapeHtml(b?.title || '')}" placeholder="e.g. Weekend Fridge & TV Deals">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Subtitle</label>
+            <input class="input" id="bn-sub" value="${escapeHtml(b?.subtitle || '')}" placeholder="e.g. Save up to 20% with free Accra delivery">
+          </div>
+          <div class="form-group">
+            <label class="input-label">Banner Image (Upload or URL) *</label>
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+              <img id="bn-preview" src="${escapeHtml(b?.image || '/assets/products/iphone-15-pro-max.svg')}" style="width:64px; height:48px; object-fit:contain; background:var(--dark); border-radius:8px; padding:4px;">
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="AdminApp.uploadBannerImage(this)">
+            </div>
+            <input class="input" id="bn-img" value="${escapeHtml(b?.image || '/assets/products/iphone-15-pro-max.svg')}" oninput="document.getElementById('bn-preview').src=this.value">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;" class="form-group">
+            <div>
+              <label class="input-label">Sort Order</label>
+              <input class="input" id="bn-order" type="number" value="${b?.sortOrder ?? 1}">
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; padding-top:18px;">
+              <input type="checkbox" id="bn-active" ${b?.active !== false ? 'checked' : ''} style="accent-color:var(--primary);">
+              <label for="bn-active" style="font-size:13px; font-weight:600;">Active on Storefront</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-ghost" style="flex:1;" onclick="AdminApp.closeModal()">Cancel</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="AdminApp.saveBanner(${b ? b.id : 'null'})">Save Banner</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function uploadBannerImage(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await Api.uploadImage(file.name, reader.result);
+        document.getElementById('bn-img').value = res.url;
+        document.getElementById('bn-preview').src = res.url;
+        Toast.show('Banner image uploaded!', 'success');
+      } catch (err) {
+        Toast.show(err.message, 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== FULL PRODUCT MODAL (MULTI-IMAGE GALLERY, COLORS, SPECS) =====
+  function openProductModal(productId = null, prefillImage = '') {
     const p = productId ? products.find(x => x.id === productId) : null;
-    uploadedImageUrl = p?.imageUrl || '';
+    if (p) {
+      modalGallery = Array.isArray(p.gallery) && p.gallery.length ? [...p.gallery] : (p.imageUrl ? [p.imageUrl] : []);
+      modalSpecs = Object.entries(p.specs || {}).map(([k, v]) => ({ key: k, val: v }));
+    } else {
+      modalGallery = prefillImage ? [prefillImage] : [];
+      modalSpecs = [{ key: 'Warranty', val: '12 Months Official' }];
+    }
+
     const cats = ['phones', 'laptops', 'tablets', 'tvs', 'fridges', 'ac', 'accessories'];
 
     document.getElementById('adm-modal-host').innerHTML = `
@@ -374,26 +623,51 @@ const AdminApp = (() => {
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div class="form-group">
               <label class="input-label">Badge</label>
               <select class="input" id="pm-badge">
                 ${['', 'Hot', 'New', 'Sale'].map(b => `<option value="${b}" ${(p?.badge || '') === b ? 'selected' : ''}>${b || 'None'}</option>`).join('')}
               </select>
             </div>
-            <div class="form-group" style="display:flex; align-items:center; gap:8px; padding-top:16px;">
-              <input type="checkbox" id="pm-featured" ${p?.featured ? 'checked' : ''} style="accent-color:var(--primary);">
-              <label for="pm-featured" style="font-size:13px; font-weight:600;">Featured on Home</label>
+            <div class="form-group">
+              <label class="input-label">Colors (comma-separated)</label>
+              <input class="input" id="pm-colors" value="${escapeHtml((p?.colors || ['Black']).join(', '))}" placeholder="Black, Silver">
             </div>
           </div>
 
+          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="pm-featured" ${p?.featured ? 'checked' : ''} style="accent-color:var(--primary);">
+            <label for="pm-featured" style="font-size:13px; font-weight:600;">Featured on Home Page</label>
+          </div>
+
+          <!-- MULTI-IMAGE GALLERY -->
           <div class="form-group">
-            <label class="input-label">Product Image (Upload file or paste URL)</label>
-            <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-              <img id="pm-img-preview" src="${escapeHtml(uploadedImageUrl || '/assets/products/iphone-15-pro-max.svg')}" style="width:52px; height:52px; object-fit:contain; background:var(--grey-5); border-radius:10px; padding:4px;">
-              <input type="file" id="pm-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="AdminApp.handleImageUpload(this)">
+            <label class="input-label">Product Photos (Upload multiple or paste image URL)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;" id="pm-gallery-list"></div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                + Upload Photos
+                <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" onchange="AdminApp.handleGalleryUpload(this.files)">
+              </label>
+              <select class="input" style="flex:1; min-width:160px; padding:7px 10px; font-size:12px;" onchange="if(this.value){ AdminApp.addGalleryUrl(this.value); this.value=''; }">
+                <option value="">+ Pick from Media Library...</option>
+                ${mediaFiles.map(f => `<option value="${escapeHtml(f.url)}">${escapeHtml(f.name)} ${f.custom ? '(Uploaded)' : ''}</option>`).join('')}
+              </select>
             </div>
-            <input class="input" id="pm-image-url" value="${escapeHtml(uploadedImageUrl)}" placeholder="/assets/products/..." oninput="document.getElementById('pm-img-preview').src=this.value">
+            <div style="display:flex; gap:8px;">
+              <input class="input" id="pm-add-url" placeholder="Or paste image URL (e.g. /assets/products/...)">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="AdminApp.addGalleryUrl(document.getElementById('pm-add-url').value); document.getElementById('pm-add-url').value='';">Add</button>
+            </div>
+          </div>
+
+          <!-- SPECIFICATIONS BUILDER -->
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label class="input-label" style="margin:0;">Specifications</label>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="AdminApp.addSpecRow()">+ Add Spec</button>
+            </div>
+            <div id="pm-specs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
 
           <div class="form-group">
@@ -408,6 +682,60 @@ const AdminApp = (() => {
         </div>
       </div>
     `;
+
+    renderModalGallery();
+    renderModalSpecs();
+  }
+
+  function renderModalGallery() {
+    const host = document.getElementById('pm-gallery-list');
+    if (!host) return;
+    if (!modalGallery.length) {
+      host.innerHTML = `<span style="font-size:12px; color:var(--grey-2);">No photos added yet (a category icon will be used by default).</span>`;
+      return;
+    }
+    host.innerHTML = modalGallery.map((url, idx) => `
+      <div style="position:relative; width:76px; background:var(--grey-5); border-radius:10px; padding:6px; border:2px solid ${idx === 0 ? 'var(--primary)' : 'transparent'}; text-align:center;">
+        <img src="${escapeHtml(url)}" alt="" style="width:60px; height:52px; object-fit:contain; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:10px;">
+          ${idx === 0
+            ? `<span style="color:var(--primary); font-weight:700;">Cover</span>`
+            : `<button type="button" style="color:var(--dark); font-weight:600;" onclick="AdminApp.setCoverImage(${idx})">Cover</button>`}
+          <button type="button" style="color:var(--error); font-weight:700;" onclick="AdminApp.removeGalleryImage(${idx})">&times;</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderModalSpecs() {
+    const host = document.getElementById('pm-specs-list');
+    if (!host) return;
+    host.innerHTML = modalSpecs.map((row, idx) => `
+      <div style="display:grid; grid-template-columns:1fr 1.3fr auto; gap:8px; align-items:center;">
+        <input class="input" placeholder="Key (e.g. RAM)" value="${escapeHtml(row.key)}" oninput="AdminApp.updateSpecRow(${idx}, 'key', this.value)" style="padding:8px 10px;">
+        <input class="input" placeholder="Value (e.g. 16GB)" value="${escapeHtml(row.val)}" oninput="AdminApp.updateSpecRow(${idx}, 'val', this.value)" style="padding:8px 10px;">
+        <button type="button" class="btn btn-ghost btn-sm" style="color:var(--error);" onclick="AdminApp.removeSpecRow(${idx})">&times;</button>
+      </div>
+    `).join('');
+  }
+
+  async function handleGalleryUpload(fileList) {
+    const files = Array.from(fileList || []);
+    for (const file of files) {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const res = await Api.uploadImage(file.name, dataUrl);
+        modalGallery.push(res.url);
+      } catch (err) {
+        Toast.show(`${file.name}: ${err.message}`, 'error');
+      }
+    }
+    renderModalGallery();
   }
 
   function closeModal() {
@@ -415,25 +743,13 @@ const AdminApp = (() => {
     if (host) host.innerHTML = '';
   }
 
-  function handleImageUpload(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const res = await Api.uploadImage(file.name, reader.result);
-        uploadedImageUrl = res.url;
-        document.getElementById('pm-image-url').value = res.url;
-        document.getElementById('pm-img-preview').src = res.url;
-        Toast.show('Image uploaded!', 'success');
-      } catch (err) {
-        Toast.show(err.message, 'error');
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
   async function saveProduct(productId) {
+    const specsObj = {};
+    for (const row of modalSpecs) {
+      if (row.key.trim() && row.val.trim()) {
+        specsObj[row.key.trim()] = row.val.trim();
+      }
+    }
     const payload = {
       name: document.getElementById('pm-name').value,
       brand: document.getElementById('pm-brand').value,
@@ -442,8 +758,11 @@ const AdminApp = (() => {
       oldPrice: document.getElementById('pm-old').value ? Number(document.getElementById('pm-old').value) : null,
       stock: Number(document.getElementById('pm-stock').value),
       badge: document.getElementById('pm-badge').value || null,
+      colors: document.getElementById('pm-colors').value,
       featured: document.getElementById('pm-featured').checked,
-      imageUrl: document.getElementById('pm-image-url').value.trim(),
+      imageUrl: modalGallery[0] || '',
+      gallery: modalGallery,
+      specs: specsObj,
       description: document.getElementById('pm-desc').value,
     };
     try {
@@ -527,8 +846,91 @@ const AdminApp = (() => {
     setProductSearch: (q) => { productSearch = q; renderShell(); },
     openProductModal,
     closeModal,
-    handleImageUpload,
+    handleGalleryUpload,
+    addGalleryUrl: (url) => {
+      const clean = String(url || '').trim();
+      if (clean && !modalGallery.includes(clean)) modalGallery.push(clean);
+      renderModalGallery();
+    },
+    setCoverImage: (idx) => {
+      const [chosen] = modalGallery.splice(idx, 1);
+      if (chosen) modalGallery.unshift(chosen);
+      renderModalGallery();
+    },
+    removeGalleryImage: (idx) => {
+      modalGallery.splice(idx, 1);
+      renderModalGallery();
+    },
+    addSpecRow: () => {
+      modalSpecs.push({ key: '', val: '' });
+      renderModalSpecs();
+    },
+    updateSpecRow: (idx, field, value) => {
+      if (modalSpecs[idx]) modalSpecs[idx][field] = value;
+    },
+    removeSpecRow: (idx) => {
+      modalSpecs.splice(idx, 1);
+      renderModalSpecs();
+    },
     saveProduct,
+    uploadFiles,
+    copyMediaUrl: (url) => {
+      navigator.clipboard?.writeText(url).catch(() => {});
+      Toast.show(`Copied ${url}`, 'info');
+    },
+    newProductWithImage: (url) => {
+      openProductModal(null, url);
+    },
+    deleteMedia: async (name) => {
+      if (!confirm(`Delete uploaded image ${name}?`)) return;
+      try {
+        await Api.deleteMediaFile(name);
+        Toast.show('Image deleted', 'info');
+        await loadDashboard();
+      } catch (err) { Toast.show(err.message, 'error'); }
+    },
+    openBannerModal,
+    uploadBannerImage,
+    saveBanner: async (id) => {
+      try {
+        await Api.saveBanner(id, {
+          tag: document.getElementById('bn-tag').value,
+          title: document.getElementById('bn-title').value,
+          subtitle: document.getElementById('bn-sub').value,
+          action: document.getElementById('bn-action').value,
+          image: document.getElementById('bn-img').value,
+          sortOrder: Number(document.getElementById('bn-order').value || 0),
+          active: document.getElementById('bn-active').checked,
+        });
+        closeModal();
+        Toast.show('Banner saved!', 'success');
+        await loadDashboard();
+      } catch (err) { Toast.show(err.message, 'error'); }
+    },
+    deleteBanner: async (id) => {
+      if (!confirm('Delete this hero banner?')) return;
+      try {
+        await Api.deleteBanner(id);
+        Toast.show('Banner removed', 'info');
+        await loadDashboard();
+      } catch (err) { Toast.show(err.message, 'error'); }
+    },
+    saveStoreSettings: async () => {
+      try {
+        await Api.updateStoreSettings({
+          storeName: document.getElementById('st-name').value,
+          announcement: document.getElementById('st-announcement').value,
+          phone: document.getElementById('st-phone').value,
+          whatsapp: document.getElementById('st-whatsapp').value,
+          address: document.getElementById('st-address').value,
+          freeDeliveryMin: document.getElementById('st-freemin').value,
+          deliveryFee: document.getElementById('st-delfee').value,
+          expressFee: document.getElementById('st-expfee').value,
+        });
+        Toast.show('Store settings saved!', 'success');
+        await loadDashboard();
+      } catch (err) { Toast.show(err.message, 'error'); }
+    },
     adjustStock: async (id, stock) => {
       try {
         await Api.updateProduct(id, { stock });

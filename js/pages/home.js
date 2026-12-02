@@ -31,6 +31,11 @@ const HERO_BANNERS = [
 
 const HOME_BRANDS = ['Apple', 'Samsung', 'LG', 'HP', 'Dell', 'Lenovo', 'Tecno', 'Xiaomi', 'Nasco', 'Bruhm'];
 
+function getActiveBanners() {
+  const live = Store.getStorefrontConfig?.()?.banners;
+  return Array.isArray(live) && live.length ? live : HERO_BANNERS;
+}
+
 function renderHomePage() {
   const featured = getFeaturedProducts();
   const flashDeals = PRODUCTS.filter(p => p.oldPrice && p.oldPrice > p.price);
@@ -38,11 +43,14 @@ function renderHomePage() {
   const popular = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 8);
   const dealProduct = getProductById(5) || featured[0] || PRODUCTS[0];
   const user = Store.getUser();
+  const banners = getActiveBanners();
+  const settings = Store.getStorefrontConfig?.()?.settings || {};
+  if (currentBannerIndex >= banners.length) currentBannerIndex = 0;
 
   const html = `
     <!-- ANNOUNCEMENT STRIP -->
     <div style="background:var(--primary); color:white; text-align:center; padding:6px 12px; font-size:12px; font-weight:600; letter-spacing:0.01em;">
-      Nationwide Delivery in Ghana · Free Shipping Over ₵1,000 · Pay via MoMo, Card or Cash
+      ${escapeHtml(settings.announcement || 'Nationwide Delivery in Ghana · Free Shipping Over ₵1,000 · Pay via MoMo, Card or Cash')}
     </div>
 
     <!-- TOP HEADER (Mobile) -->
@@ -83,11 +91,11 @@ function renderHomePage() {
       </div>
     </div>
     <div style="display:flex; align-items:center; justify-content:center; gap:12px; padding:8px 0;">
-      <button onclick="setHeroBanner((currentBannerIndex - 1 + HERO_BANNERS.length) % HERO_BANNERS.length)"
+      <button onclick="setHeroBanner((currentBannerIndex - 1 + getActiveBanners().length) % getActiveBanners().length)"
         aria-label="Previous banner"
         style="width:26px; height:26px; border-radius:50%; background:var(--grey-5); color:var(--dark); font-weight:700; display:flex; align-items:center; justify-content:center;">‹</button>
       <div class="banner-dots" id="banner-dots" style="padding:0;">
-        ${HERO_BANNERS.map((_, i) => `<div class="dot ${i === currentBannerIndex ? 'active' : ''}" style="cursor:pointer;" onclick="setHeroBanner(${i})"></div>`).join('')}
+        ${banners.map((_, i) => `<div class="dot ${i === currentBannerIndex ? 'active' : ''}" style="cursor:pointer;" onclick="setHeroBanner(${i})"></div>`).join('')}
       </div>
       <button onclick="setHeroBanner(currentBannerIndex + 1)"
         aria-label="Next banner"
@@ -236,24 +244,26 @@ function renderHomePage() {
 }
 
 function renderHeroBannerSlide(index) {
-  const banner = HERO_BANNERS[index] || HERO_BANNERS[0];
+  const banners = getActiveBanners();
+  const banner = banners[index] || banners[0];
   return `
-    <div class="hero-banner" style="cursor:pointer;" onclick="handleCategoryClick('${banner.action}')">
+    <div class="hero-banner" style="cursor:pointer;" onclick="handleCategoryClick('${escapeHtml(banner.action || 'all')}')">
       <div class="hero-banner__content">
-        <span class="hero-banner__tag">${banner.tag}</span>
-        <div class="hero-banner__title">${banner.title}</div>
-        <div class="hero-banner__subtitle">${banner.subtitle}</div>
+        <span class="hero-banner__tag">${escapeHtml(banner.tag)}</span>
+        <div class="hero-banner__title">${escapeHtml(banner.title)}</div>
+        <div class="hero-banner__subtitle">${escapeHtml(banner.subtitle)}</div>
         <button class="btn btn-primary btn-sm" style="width:fit-content;">Shop Now →</button>
       </div>
       <div class="hero-banner__visual">
-        <img src="${banner.image}" alt="${escapeHtml(banner.title)}">
+        <img src="${escapeHtml(banner.image)}" alt="${escapeHtml(banner.title)}">
       </div>
     </div>
   `;
 }
 
 function setHeroBanner(index) {
-  currentBannerIndex = index % HERO_BANNERS.length;
+  const banners = getActiveBanners();
+  currentBannerIndex = index % banners.length;
   const carousel = document.getElementById('hero-carousel');
   if (carousel) carousel.innerHTML = renderHeroBannerSlide(currentBannerIndex);
   document.querySelectorAll('#banner-dots .dot').forEach((d, i) => {
